@@ -351,6 +351,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .label { font-size: 13.5px; font-weight: 600; color: var(--text-2); display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .label code { font-size: 12px; font-weight: 600; color: var(--accent-fg); background: var(--accent-soft); padding: 0 6px; border-radius: 6px; }
 .hint { font-size: 12.5px; color: var(--text-3); line-height: 1.45; }
+#viewCertify[data-mode="sign"] .certify-only, #viewCertify:not([data-mode="sign"]) .sign-only { display: none !important; }
 .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(140px, 1fr)); gap: 10px; }
 .row { display: flex; align-items: center; gap: 12px; min-height: 44px; min-width: 0; }
 .row-text { flex: 1; min-width: 0; }
@@ -1073,7 +1074,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       <header class="vhead">
         <button class="icon-btn only-drawer" type="button" data-action="open-nav" aria-label="เมนู" data-en-title="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
         <div class="vhead-title">
-          <h1 data-en="Certify copies">รับรองสำเนา</h1>
+          <h1><span class="certify-only" data-en="Certify copies">รับรองสำเนา</span><span class="sign-only" data-en="Signature only">ลงชื่ออย่างเดียว</span></h1>
           <p id="certSummary">—</p>
         </div>
         <div class="vhead-actions">
@@ -1168,7 +1169,18 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         <!-- Text -->
         <div class="pane active" data-pane="text" role="tabpanel">
           <div class="pane-inner">
-            <div class="group span-2" id="recentGroup">
+            <div class="group span-2">
+              <div class="group-title"><span><span data-en="What goes on the page">สิ่งที่จะใส่บนเอกสาร</span><span class="new" data-en="New">ใหม่</span></span></div>
+              <div class="seg" data-s="stampMode" role="group" aria-label="สิ่งที่จะใส่บนเอกสาร">
+                <button type="button" data-v="certify"><svg class="i i-sm"><use href="#i-stamp"/></svg><span data-en="Certified copy">รับรองสำเนา</span></button>
+                <button type="button" data-v="sign"><svg class="i i-sm"><use href="#i-sign"/></svg><span data-en="Signature only">ลงชื่ออย่างเดียว</span></button>
+              </div>
+              <div class="status-note sign-only">
+                <span data-en="Only your signature is added. No certification wording and no restricted-use line.">ใส่เฉพาะลายเซ็น ไม่มีคำว่ารับรองสำเนาถูกต้อง และไม่มีข้อความจำกัดวัตถุประสงค์</span>
+                <button class="btn btn-sm btn-soft" type="button" data-action="go-sign"><span data-en="Signature settings">ตั้งค่าลายเซ็น</span></button>
+              </div>
+            </div>
+            <div class="group span-2 certify-only" id="recentGroup">
               <div class="group-title"><span><span data-en="Recently used">ใช้ล่าสุด</span><span class="new" data-en="New">ใหม่</span></span></div>
               <div class="chips" id="recentChips"></div>
             </div>
@@ -1184,7 +1196,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
                 <button class="btn btn-sm btn-ghost" type="button" data-action="tpl-cancel"><span data-en="Cancel">ยกเลิก</span></button>
               </div>
             </div>
-            <div class="group">
+            <div class="group certify-only">
               <div class="group-title"><span data-en="Restricted-use line">ข้อความจำกัดวัตถุประสงค์</span></div>
               <div class="field">
                 <label class="label" for="inPurpose"><span data-en="Purpose / transaction">ธุรกรรม / เรื่อง</span><code>{purpose}</code></label>
@@ -1216,7 +1228,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
                 </div>
               </details>
             </div>
-            <div class="group">
+            <div class="group certify-only">
               <div class="group-title"><span data-en="Certification">ข้อความรับรอง</span></div>
               <input class="input" id="inCertify" type="text" data-s="certifyText" maxlength="120" aria-label="ข้อความรับรอง">
               <div class="row">
@@ -1234,6 +1246,12 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         <!-- Signature -->
         <div class="pane" data-pane="sign" role="tabpanel">
           <div class="pane-inner">
+            <div class="group span-2">
+              <div class="seg" data-s="stampMode" role="group" aria-label="สิ่งที่จะใส่บนเอกสาร">
+                <button type="button" data-v="certify"><svg class="i i-sm"><use href="#i-stamp"/></svg><span data-en="Certified copy">รับรองสำเนา</span></button>
+                <button type="button" data-v="sign"><svg class="i i-sm"><use href="#i-sign"/></svg><span data-en="Signature only">ลงชื่ออย่างเดียว</span></button>
+              </div>
+            </div>
             <div class="group span-2">
               <div class="group-title"><span data-en="Signature">ลายเซ็น</span><span class="badge" id="sigSyncNote" data-en="Synced">ซิงก์แล้ว</span></div>
               <div class="sig-row" id="sigRow"></div>
@@ -1262,7 +1280,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
               <input class="input" id="inSigner" type="text" data-s="signerName" data-show-if="showSignerName" maxlength="80" placeholder="เช่น นายสมชาย ใจดี" data-en-ph="e.g. Somchai Jaidee">
               <hr class="divider">
               <div class="row">
-                <div class="row-text"><b><svg class="i i-sm"><use href="#i-calendar"/></svg><span data-en="Certification date">วันที่รับรอง</span></b></div>
+                <div class="row-text"><b><svg class="i i-sm"><use href="#i-calendar"/></svg><span class="certify-only" data-en="Certification date">วันที่รับรอง</span><span class="sign-only" data-en="Signing date">วันที่ลงชื่อ</span></b></div>
                 <input class="switch" type="checkbox" id="chkDate" data-s="showDate" aria-label="แสดงวันที่">
               </div>
               <div class="card" data-show-if="showDate">
@@ -1404,7 +1422,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
                 </div>
               </div>
             </div>
-            <div class="group">
+            <div class="group certify-only">
               <div class="group-title"><span data-en="Anti-forgery watermark">ลายน้ำกันปลอมแปลง</span></div>
               <div class="card">
                 <div class="row">
@@ -2121,11 +2139,19 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     purpose: 'Refinance', org: 'ธนาคารกรุงไทย', templateLine: TH_LINE, showLines: true, lineStyle: 'dashed', certifyText: 'รับรองสำเนาถูกต้อง',
     color: '#0D33BF', font: 'Sarabun', fontWeight: '600', fontSize: 26, opacity: 0.85, multiplyInk: true, stampScale: 0.93, angle: 35, posX: 0.5, posY: 0.5,
     flatten: true, showSignerName: false, signerName: '', activeSigId: null, sigThreshold: 200, tintSignature: true, sigScale: 1,
-    showDate: false, dateValue: '', dateEra: 'BE', dateFormat: 'long', useThaiDigits: false, watermarkEnabled: false, watermarkOpacity: 0.1, watermarkText: '', showPageNo: false
+    showDate: false, dateValue: '', dateEra: 'BE', dateFormat: 'long', useThaiDigits: false, watermarkEnabled: false, watermarkOpacity: 0.1, watermarkText: '', showPageNo: false,
+    stampMode: 'certify', otherLook: null
   };
   const TPL_KEYS = ['purpose', 'org', 'templateLine', 'certifyText', 'showLines', 'lineStyle', 'color', 'font', 'fontWeight', 'fontSize', 'opacity', 'multiplyInk',
     'stampScale', 'angle', 'posX', 'posY', 'flatten', 'showSignerName', 'signerName', 'sigScale', 'tintSignature', 'showDate', 'dateEra', 'dateFormat', 'useThaiDigits',
     'watermarkEnabled', 'watermarkOpacity', 'watermarkText', 'showPageNo'];
+  // "Signature only" mode: no wording, lines or watermark. Each mode keeps its own look (MODE_KEYS); the inactive one waits in S.otherLook.
+  const MODE_KEYS = ['stampScale', 'angle', 'posX', 'posY', 'sigScale', 'showSignerName', 'showDate', 'showPageNo'];
+  const SIGN_LOOK = { stampScale: 0.45, angle: 0, posX: 0.7, posY: 0.82, sigScale: 1, showSignerName: false, showDate: false, showPageNo: false };
+  const WORDING_KEYS = ['purpose', 'org', 'templateLine', 'certifyText', 'showLines', 'lineStyle', 'watermarkEnabled', 'watermarkOpacity', 'watermarkText'];
+  const isSign = (s = S) => s.stampMode === 'sign';
+  // A signature-only template is stored as one with blank wording, so it fits the existing Firestore rules unchanged.
+  const isSignTpl = (t) => !String(t.templateLine ?? DEFAULTS.templateLine).trim() && !String(t.certifyText ?? DEFAULTS.certifyText).trim() && t.showLines === false;
   function loadSettings() {
     const s = Object.assign({}, DEFAULTS, ls.json(KEYS.settings, {}));
     delete s.rawSigDataUrl; delete s.cleanSigDataUrl;
@@ -2142,7 +2168,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const persistSoon = debounce(saveSettingsNow, 350);
 
   const st = {
-    view: 'certify', files: [], activeId: null, scope: 'all', overrides: {}, zoom: 1, handles: true, compare: false,
+    view: 'certify', files: [], activeId: null, scope: 'all', overrides: {}, otherOverrides: {}, zoom: 1, handles: true, compare: false,
     panelH: 0, collapsed: false, disp: null, lastRatio: 0.42, generated: null, customFonts: [], busy: false
   };
   let sigs = [];
@@ -2303,26 +2329,28 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   async function buildStamp(s, extra = {}, SS = 2) {
     const sigImg = extra.noSig ? null : await sigImageFor(s);
     const g = sigs.find((x) => x.id === s.activeSigId);
-    const key = JSON.stringify([s.templateLine, s.purpose, s.org, s.certifyText, s.showLines, s.lineStyle, s.color, s.font, s.fontWeight, s.fontSize, s.showSignerName, s.signerName,
+    const sign = isSign(s);
+    const key = JSON.stringify([sign, s.templateLine, s.purpose, s.org, s.certifyText, s.showLines, s.lineStyle, s.color, s.font, s.fontWeight, s.fontSize, s.showSignerName, s.signerName,
       s.showDate, s.dateValue, s.dateEra, s.dateFormat, s.useThaiDigits, sigImg ? s.activeSigId : '', g && g.cleanDataUrl ? g.cleanDataUrl.length : 0, s.tintSignature, s.sigScale, extra.pageText || '', SS]);
     if (stampCache.has(key)) return stampCache.get(key);
     const fam = s.font || 'Sarabun'; const fw = s.fontWeight || '600';
     await ensureFont(fam, fw);
-    const W = 820; const mainText = resolvedLine(s); const cert = String(s.certifyText || '').trim();
+    const W = sign ? 420 : 820; const mainText = sign ? '' : resolvedLine(s); const cert = sign ? '' : String(s.certifyText || '').trim(); const lines = !sign && s.showLines;
     const signer = signerText(s); const date = formatDate(s); const pageText = extra.pageText || '';
     const base = (Number(s.fontSize) || 26) * 1.25 * fscale(fam);
     const m = mkCanvas(10, 10).getContext('2d');
     let mainPx = base;
     if (mainText) { m.font = `${fw} ${mainPx}px "${fam}", "Sarabun", sans-serif`; const mw = m.measureText(mainText).width; if (mw > W - 24) mainPx = Math.max(14, mainPx * ((W - 24) / mw)); }
-    const certPx = Math.max(14, base * 0.8); const signerPx = Math.max(12, base * 0.68); const datePx = Math.max(12, base * 0.66); const lw = Math.max(2.2, base * 0.075);
+    const certPx = Math.max(14, base * 0.8); let signerPx = Math.max(12, base * 0.68); const datePx = Math.max(12, base * 0.66); const lw = Math.max(2.2, base * 0.075);
+    if (sign && signer) { m.font = `600 ${signerPx}px "${fam}", "Sarabun", sans-serif`; const nw = m.measureText(signer).width; if (nw > W - 16) signerPx *= (W - 16) / nw; }
     let y = 10; let topY = null; let mainY = null; let botY = null;
-    if (s.showLines) { topY = y + lw / 2; y += lw; }
-    if (mainText) { y += mainPx * 0.72; mainY = y + mainPx * 0.42; y += mainPx * 0.82 + mainPx * 0.56; } else if (s.showLines) y += mainPx * 0.6;
-    if (s.showLines) { botY = y + lw / 2; y += lw + mainPx * 0.55; } else if (mainText) y += mainPx * 0.33;
+    if (lines) { topY = y + lw / 2; y += lw; }
+    if (mainText) { y += mainPx * 0.72; mainY = y + mainPx * 0.42; y += mainPx * 0.82 + mainPx * 0.56; } else if (lines) y += mainPx * 0.6;
+    if (lines) { botY = y + lw / 2; y += lw + mainPx * 0.55; } else if (mainText) y += mainPx * 0.33;
     let certY = null; if (cert) { certY = y + certPx * 0.55; y += certPx * 1.35 + (sigImg || signer || date || pageText ? mainPx * 0.35 : 8); }
     let sigBox = null;
     if (sigImg && sigImg.width > 0) {
-      const th = Math.max(26, base * 2.1 * (Number(s.sigScale) || 1)); const maxW = W * 0.52; const ar = sigImg.width / sigImg.height;
+      const th = Math.max(26, base * 2.1 * (Number(s.sigScale) || 1)); const maxW = sign ? W - 16 : W * 0.52; const ar = sigImg.width / sigImg.height;
       let dw = th * ar; let dh = th; if (dw > maxW) { dw = maxW; dh = dw / ar; }
       sigBox = { x: (W - dw) / 2, y, w: dw, h: dh }; y += dh + (signer || date || pageText ? 10 : 8);
     }
@@ -2332,7 +2360,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const H = Math.max(60, Math.ceil(y + 8));
     const c = mkCanvas(W * SS, H * SS); const x = c.getContext('2d');
     x.scale(SS, SS); x.fillStyle = s.color; x.strokeStyle = s.color; x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (s.showLines) { x.lineWidth = lw; x.setLineDash(s.lineStyle === 'dashed' ? [16, 11] : []); [topY, botY].forEach((ly) => { if (ly == null) return; x.beginPath(); x.moveTo(4, ly); x.lineTo(W - 4, ly); x.stroke(); }); x.setLineDash([]); }
+    if (lines) { x.lineWidth = lw; x.setLineDash(s.lineStyle === 'dashed' ? [16, 11] : []); [topY, botY].forEach((ly) => { if (ly == null) return; x.beginPath(); x.moveTo(4, ly); x.lineTo(W - 4, ly); x.stroke(); }); x.setLineDash([]); }
     if (mainText) { x.font = `${fw} ${mainPx}px "${fam}", "Sarabun", sans-serif`; x.fillText(mainText, W / 2, mainY); }
     if (cert) { x.font = `${fw} ${certPx}px "${fam}", "Sarabun", sans-serif`; x.fillText(cert, W / 2, certY); }
     if (sigBox) x.drawImage(sigImg, sigBox.x, sigBox.y, sigBox.w, sigBox.h);
@@ -2350,7 +2378,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     ctx.drawImage(stamp, -sw / 2, -sh / 2, sw, sh); ctx.restore();
   }
   function drawWatermark(ctx, W, H, forPng = false) {
-    if (!S.watermarkEnabled) return;
+    if (!S.watermarkEnabled || isSign()) return;
     const text = watermarkText(); if (!text) return;
     const fs = Math.max(8, Math.round(Math.min(W, H) * 0.026 * fscale(S.font)));
     ctx.save(); ctx.font = `600 ${fs}px "${S.font}", "Sarabun", sans-serif`;
@@ -2439,6 +2467,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const activeCount = () => allPages().filter((p) => !p.excluded).length;
   const basePlacement = () => ({ stampScale: S.stampScale, angle: S.angle, posX: S.posX, posY: S.posY });
   const getPlacement = (pid) => (st.overrides[pid] ? { ...st.overrides[pid] } : basePlacement());
+  const minScale = () => (isSign() ? 0.15 : 0.3); // a lone signature can be smaller than a full stamp
   const editsPage = () => { const pg = activePage(); return !!pg && (st.scope === 'page' || !!st.overrides[pg.id]); };
   function setPlacement(patch, live = false) {
     const pg = activePage();
@@ -2565,13 +2594,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     el.value = v ?? '';
   }
   function syncPlacementControls() {
-    const pg = activePage(); const p = pg ? getPlacement(pg.id) : basePlacement();
+    const pg = activePage(); const p = pg ? getPlacement(pg.id) : basePlacement(); $('#rgScale').min = String(Math.round(minScale() * 100));
     $$('[data-p]').forEach((el) => writeEl(el, p[el.dataset.p]));
     $$('[data-out-p]').forEach((o) => { o.textContent = FMT[o.dataset.fmt](p[o.dataset.outP]); });
     $$('#angleChips [data-angle]').forEach((b) => b.setAttribute('aria-pressed', String(Math.round(p.angle) === Number(b.dataset.angle))));
     $$('#posGrid [data-pos]').forEach((b) => { const [px, py] = b.dataset.pos.split(',').map(Number); b.setAttribute('aria-pressed', String(Math.abs(px - p.posX) < 0.02 && Math.abs(py - p.posY) < 0.02)); });
   }
   function syncControls() {
+    $('#viewCertify').dataset.mode = S.stampMode;
     $$('[data-s]').forEach((el) => writeEl(el, S[el.dataset.s]));
     $$('[data-out]').forEach((o) => { o.textContent = FMT[o.dataset.fmt](S[o.dataset.out]); });
     $$('[data-show-if]').forEach((el) => { el.hidden = !S[el.dataset.showIf]; });
@@ -2582,7 +2612,22 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const g = activeSig(); $('#sigAdjust').hidden = !g; $('#thresholdField').hidden = !g; $('#signDot').hidden = !!g;
     syncPlacementControls();
   }
+  function switchMode(mode) {
+    if (S.stampMode === mode) return false;
+    const look = {}; MODE_KEYS.forEach((k) => { look[k] = S[k]; });
+    Object.assign(S, S.otherLook || SIGN_LOOK, { stampMode: mode, otherLook: look });
+    [st.overrides, st.otherOverrides] = [st.otherOverrides, st.overrides]; st.scope = 'all';
+    return true;
+  }
+  function setStampMode(mode) {
+    if (!switchMode(mode)) return;
+    activeTplId = null; renderTplChips(); afterSettingsChange('*'); renderCertifyAll();
+    if (!isSign()) toast(L('กลับมาโหมดรับรองสำเนาแล้ว', 'Back to certified copy'));
+    else if (activeSig()) toast(L('ลงชื่ออย่างเดียว ไม่มีข้อความรับรองสำเนา', 'Signature only, no certification wording'));
+    else toast(L('ยังไม่มีลายเซ็น เพิ่มลายเซ็นก่อน', 'No signature yet. Add one first.'), { action: L('เพิ่มลายเซ็น', 'Add signature'), onAction: () => setTab('sign'), ms: 5200 });
+  }
   function setS(key, v) {
+    if (key === 'stampMode') { setStampMode(v); return; }
     if (S[key] === v) return; S[key] = v;
     if (TPL_KEYS.includes(key) && activeTplId) { activeTplId = null; renderTplChips(); }
     if (key === 'tintSignature') { const g = activeSig(); if (g) { g.tintSignature = Boolean(v); saveSigs(); } }
@@ -2672,7 +2717,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       const s = gest.s; let patch;
       if (gest.mode === 'move') patch = { posX: clamp(s.p.posX + (e.clientX - s.x) / s.r.width, 0.02, 0.98), posY: clamp(s.p.posY + (e.clientY - s.y) / s.r.height, 0.02, 0.98) };
       else if (gest.mode === 'rotate') { let a = (Math.atan2(-(e.clientX - s.cx), -(e.clientY - s.cy)) * 180) / Math.PI; for (const snap of [0, 35, -35, 90, -90]) if (Math.abs(a - snap) < 2.5) a = snap; patch = { angle: Math.round(clamp(a, -90, 90)) }; }
-      else patch = { stampScale: clamp((s.p.stampScale * Math.hypot(e.clientX - s.cx, e.clientY - s.cy)) / s.dist, 0.3, 1.15) };
+      else patch = { stampScale: clamp((s.p.stampScale * Math.hypot(e.clientX - s.cx, e.clientY - s.cy)) / s.dist, minScale(), 1.15) };
       setPlacement(patch, true); showHud();
     });
     const end = (e) => {
@@ -2690,7 +2735,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function startPinch() { const pg = activePage(); const [a, b] = [...gest.pts.values()]; const r = $('#pv').getBoundingClientRect(); gest.mode = 'pinch'; gest.s = { p: getPlacement(pg.id), r, d0: Math.max(10, Math.hypot(b.x - a.x, b.y - a.y)), t0: Math.atan2(b.y - a.y, b.x - a.x), mx: (a.x + b.x) / 2, my: (a.y + b.y) / 2 }; }
   function updatePinch() {
     const [a, b] = [...gest.pts.values()]; if (!b) return; const s = gest.s; const d = Math.hypot(b.x - a.x, b.y - a.y); const t = Math.atan2(b.y - a.y, b.x - a.x);
-    setPlacement({ stampScale: clamp((s.p.stampScale * d) / s.d0, 0.3, 1.15), angle: Math.round(clamp(s.p.angle - ((t - s.t0) * 180) / Math.PI, -90, 90)), posX: clamp(s.p.posX + ((a.x + b.x) / 2 - s.mx) / s.r.width, 0.02, 0.98), posY: clamp(s.p.posY + ((a.y + b.y) / 2 - s.my) / s.r.height, 0.02, 0.98) }, true);
+    setPlacement({ stampScale: clamp((s.p.stampScale * d) / s.d0, minScale(), 1.15), angle: Math.round(clamp(s.p.angle - ((t - s.t0) * 180) / Math.PI, -90, 90)), posX: clamp(s.p.posX + ((a.x + b.x) / 2 - s.mx) / s.r.width, 0.02, 0.98), posY: clamp(s.p.posY + ((a.y + b.y) / 2 - s.my) / s.r.height, 0.02, 0.98) }, true);
     showHud();
   }
   function finishGesture() { hideHud(); commitSoon(); persistSoon(); scheduleThumbs(); invalidateOutputs(); renderScope(); renderStageChrome(); }
@@ -2717,11 +2762,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
   // ---- undo / redo ----
   const hist = { stack: [], idx: -1 };
-  const snapshot = () => JSON.stringify({ S, O: st.overrides, E: allPages().filter((p) => p.excluded).map((p) => p.id) });
+  const snapshot = () => JSON.stringify({ S, O: st.overrides, OO: st.otherOverrides, E: allPages().filter((p) => p.excluded).map((p) => p.id) });
   function commitHistory() { const s = snapshot(); if (hist.stack[hist.idx] === s) return; hist.stack = hist.stack.slice(0, hist.idx + 1); hist.stack.push(s); if (hist.stack.length > 100) hist.stack.shift(); hist.idx = hist.stack.length - 1; renderUndo(); }
   const commitSoon = debounce(commitHistory, 450);
   function restoreSnap(s) {
-    const o = JSON.parse(s); S = Object.assign({}, DEFAULTS, o.S); st.overrides = o.O || {};
+    const o = JSON.parse(s); S = Object.assign({}, DEFAULTS, o.S); st.overrides = o.O || {}; st.otherOverrides = o.OO || {};
     const ex = new Set(o.E || []); allPages().forEach((p) => { p.excluded = ex.has(p.id); });
     persistSoon(); invalidateOutputs(); renderCertifyAll(); renderFontCards(); renderSigRow(); renderUndo();
   }
@@ -2740,7 +2785,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function renderFontCards() {
     const fonts = [...BUILTIN_FONTS.map((b) => ({ f: b.f, n: L(b.th, b.en) })), ...st.customFonts.map((f) => ({ f, n: `${fontLabel(f)} · ${L('อัปโหลด', 'uploaded')}` }))];
-    $('#fontCards').innerHTML = fonts.map((x) => `<button class="font-card" type="button" data-font="${esc(x.f)}" aria-pressed="${x.f === S.font}"><span class="fs" style="font-family:'${esc(x.f)}', sans-serif;font-weight:${S.fontWeight};color:${S.color};font-size:${19 * fscale(x.f)}px">${esc(S.certifyText || 'รับรองสำเนาถูกต้อง')}</span><span class="fn">${esc(x.n)}</span></button>`).join('');
+    $('#fontCards').innerHTML = fonts.map((x) => `<button class="font-card" type="button" data-font="${esc(x.f)}" aria-pressed="${x.f === S.font}"><span class="fs" style="font-family:'${esc(x.f)}', sans-serif;font-weight:${S.fontWeight};color:${S.color};font-size:${19 * fscale(x.f)}px">${esc(isSign() ? L('ชื่อ-นามสกุล', 'Full name') : S.certifyText || 'รับรองสำเนาถูกต้อง')}</span><span class="fn">${esc(x.n)}</span></button>`).join('');
     $$('#fontCards [data-font]').forEach((b) => b.addEventListener('click', () => setS('font', b.dataset.font)));
   }
   function renderTplChips() {
@@ -2754,12 +2799,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function templateFromCurrent(name, id = null, createdAt = null) {
     const t = { id: id || uid('tpl'), name: String(name).trim().slice(0, 120), createdAt: createdAt || Date.now(), updatedAt: Date.now() };
-    TPL_KEYS.forEach((k) => { t[k] = S[k]; }); if (String(t.font).startsWith('CustomFont_')) t.font = 'Sarabun'; return t;
+    TPL_KEYS.forEach((k) => { t[k] = S[k]; }); if (isSign()) Object.assign(t, { templateLine: '', certifyText: '', showLines: false }); if (String(t.font).startsWith('CustomFont_')) t.font = 'Sarabun'; return t;
   }
   function applyTemplate(t, silent = false) {
+    const sign = isSignTpl(t); const switched = switchMode(sign ? 'sign' : 'certify');
     activeTplId = t.id;
-    TPL_KEYS.forEach((k) => { if (t[k] !== undefined && t[k] !== null) S[k] = typeof DEFAULTS[k] === 'number' ? (Number.isFinite(Number(t[k])) ? Number(t[k]) : S[k]) : typeof DEFAULTS[k] === 'boolean' ? Boolean(t[k]) : String(t[k]); });
-    renderTplChips(); renderRecent(); afterSettingsChange('*');
+    TPL_KEYS.forEach((k) => { if (sign && WORDING_KEYS.includes(k)) return; if (t[k] !== undefined && t[k] !== null) S[k] = typeof DEFAULTS[k] === 'number' ? (Number.isFinite(Number(t[k])) ? Number(t[k]) : S[k]) : typeof DEFAULTS[k] === 'boolean' ? Boolean(t[k]) : String(t[k]); });
+    renderTplChips(); renderRecent(); afterSettingsChange('*'); if (switched) renderCertifyAll();
     if (!silent) toast(L(`ใช้เทมเพลต “${t.name}”`, `Template “${t.name}” applied`));
   }
   function syncDefaultsToCloud(extra = {}) {
@@ -2777,11 +2823,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function outName(file, fi) {
     const base = file.name.replace(/\.[^.]+$/, ''); const org = sanitize(S.org); const d = new Date();
     const date = `${d.getFullYear() + (stampIsEnglish() ? 0 : 543)}${String(d.getMonth() + 1).padStart(2, '0')}${String(d.getDate()).padStart(2, '0')}`;
-    const word = stampIsEnglish() ? 'certified' : 'รับรองสำเนา'; const p = ui.exportOpts.pattern;
+    const p = ui.exportOpts.pattern;
+    if (isSign()) return `${sanitize(p === 'p3' ? `${date}_${base}` : `${base}_${L('ลงชื่อ', 'signed')}`).replace(/_+/g, '_')}.pdf`;
+    const word = stampIsEnglish() ? 'certified' : 'รับรองสำเนา';
     let n = p === 'p2' ? `${base}_${word}` : p === 'p3' ? `${date}_${org}_${base}` : `${base}_${word}${org ? `_${org}` : ''}`;
     n = sanitize(n).replace(/_+/g, '_'); return `${n || `document_${fi + 1}`}.pdf`;
   }
-  const combinedName = () => { const org = sanitize(S.org); return `${stampIsEnglish() ? `certified_copies${org ? `_${org}` : ''}` : `รวมเอกสารรับรองสำเนา${org ? `_${org}` : ''}`}.pdf`; };
+  const combinedName = () => { if (isSign()) return `${L('รวมเอกสารลงชื่อ', 'signed_documents')}.pdf`; const org = sanitize(S.org); return `${stampIsEnglish() ? `certified_copies${org ? `_${org}` : ''}` : `รวมเอกสารรับรองสำเนา${org ? `_${org}` : ''}`}.pdf`; };
   function openExport() {
     if (!activeCount()) { toast(L('ยังไม่มีหน้าเอกสารให้รับรอง', 'There are no pages to certify')); return; }
     if (st.generated) showDone(); else showCheck();
@@ -2792,12 +2840,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const extras = [signerText(), formatDate(), S.showPageNo ? L('เลขหน้า', 'page numbers') : ''].filter(Boolean); const nOvr = Object.keys(st.overrides).length;
     const forced = st.files.some((f) => f.locked || f.kind !== 'pdf');
     return [
-      { s: 'ok', t: L('เอกสาร', 'Documents'), d: `${st.files.length} ${L('ไฟล์', 'files')} · ${ps.length - ex} ${L('หน้าที่จะประทับตรา', 'pages to stamp')}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}` },
-      line ? { s: 'ok', t: L('ข้อความจำกัดวัตถุประสงค์', 'Restricted-use line'), d: line, stamp: true } : { s: 'warn', t: L('ยังไม่มีข้อความวัตถุประสงค์', 'No restricted-use line'), d: L('ควรระบุว่าใช้ยื่นกับหน่วยงานใด เพื่อป้องกันการนำสำเนาไปใช้ผิดวัตถุประสงค์', 'Name the organisation so the copy can’t be reused elsewhere.'), fix: 'text' },
-      g ? { s: 'ok', t: L('ลายเซ็น', 'Signature'), d: g.name } : { s: 'warn', t: L('ยังไม่ได้ใส่ลายเซ็น', 'No signature yet'), d: L('สำเนาที่รับรองถูกต้องต้องมีลายเซ็นเจ้าของเอกสาร', 'A certified copy needs the owner’s signature.'), fix: 'sign' },
+      { s: 'ok', t: L('เอกสาร', 'Documents'), d: `${st.files.length} ${L('ไฟล์', 'files')} · ${ps.length - ex} ${isSign() ? L('หน้าที่จะลงชื่อ', 'pages to sign') : L('หน้าที่จะประทับตรา', 'pages to stamp')}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}` },
+      isSign() ? { s: 'info', t: L('ลงชื่ออย่างเดียว', 'Signature only'), d: L('ไม่มีข้อความรับรองสำเนาและข้อความจำกัดวัตถุประสงค์', 'No certification wording and no restricted-use line') }
+        : line ? { s: 'ok', t: L('ข้อความจำกัดวัตถุประสงค์', 'Restricted-use line'), d: line, stamp: true } : { s: 'warn', t: L('ยังไม่มีข้อความวัตถุประสงค์', 'No restricted-use line'), d: L('ควรระบุว่าใช้ยื่นกับหน่วยงานใด เพื่อป้องกันการนำสำเนาไปใช้ผิดวัตถุประสงค์', 'Name the organisation so the copy can’t be reused elsewhere.'), fix: 'text' },
+      g ? { s: 'ok', t: L('ลายเซ็น', 'Signature'), d: g.name } : { s: 'warn', t: L('ยังไม่ได้ใส่ลายเซ็น', 'No signature yet'), d: isSign() ? L('เพิ่มหรือเลือกลายเซ็นก่อนจึงจะสร้างไฟล์ได้', 'Add or choose a signature before creating the file.') : L('สำเนาที่รับรองถูกต้องต้องมีลายเซ็นเจ้าของเอกสาร', 'A certified copy needs the owner’s signature.'), fix: 'sign' },
       { s: 'info', t: L('ใต้ลายเซ็น', 'Under the signature'), d: extras.length ? extras.join(' · ') : L('ไม่แสดงชื่อ วันที่ หรือเลขหน้า', 'No name, date or page number') },
       ...(nOvr ? [{ s: 'info', t: L('ตำแหน่งเฉพาะหน้า', 'Per-page positions'), d: L(`${nOvr} หน้าใช้ตำแหน่งของตัวเอง`, `${nOvr} page(s) use their own position`) }] : []),
-      S.flatten ? { s: 'ok', t: L('ป้องกันการแก้ไข', 'Tamper protection'), d: `Flatten ${L('เปิด', 'on')}${S.watermarkEnabled ? ` · ${L('ลายน้ำ', 'watermark')} ${L('เปิด', 'on')}` : ''}` }
+      S.flatten ? { s: 'ok', t: L('ป้องกันการแก้ไข', 'Tamper protection'), d: `Flatten ${L('เปิด', 'on')}${S.watermarkEnabled && !isSign() ? ` · ${L('ลายน้ำ', 'watermark')} ${L('เปิด', 'on')}` : ''}` }
         : { s: 'warn', t: L('Flatten ปิดอยู่', 'Flatten is off'), d: `${L('ผู้อื่นอาจลบตราหรือดึงลายเซ็นออกด้วยโปรแกรมแก้ PDF', 'Someone could remove the stamp or copy your signature in a PDF editor.')}${forced ? L(' (ไฟล์มีรหัสผ่านและรูปภาพจะ Flatten เสมอ)', ' (locked PDFs and photos are always flattened)') : ''}`, fix: 'protect' }
     ];
   }
@@ -2809,7 +2858,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       <div class="check-list">${checkItems().map((it) => `<div class="check-item ${it.s}"><span class="check-ico">${ic(it.s === 'ok' ? 'check' : it.s === 'warn' ? 'alert' : 'info')}</span><span class="check-text"><b>${esc(it.t)}</b><small class="${it.stamp ? 'stampish' : ''}">${esc(it.d)}</small></span>${it.fix ? `<button class="btn btn-sm btn-soft check-fix" type="button" data-action="check-fix" data-id="${it.fix}">${L('แก้ไข', 'Fix')}</button>` : ''}</div>`).join('')}</div>
       <div class="group"><div class="group-title"><span>${L('ไฟล์ผลลัพธ์', 'Output files')}</span></div>
         <div class="field"><label class="label" for="selPattern">${L('ตั้งชื่อไฟล์', 'File names')}</label>
-          <select class="select" id="selPattern"><option value="p1"${o.pattern === 'p1' ? ' selected' : ''}>${L('ชื่อเดิม_รับรองสำเนา_หน่วยงาน', 'name_certified_organisation')}</option><option value="p2"${o.pattern === 'p2' ? ' selected' : ''}>${L('ชื่อเดิม_รับรองสำเนา', 'name_certified')}</option><option value="p3"${o.pattern === 'p3' ? ' selected' : ''}>${L('วันที่_หน่วยงาน_ชื่อเดิม', 'date_organisation_name')}</option></select>
+          <select class="select" id="selPattern">${isSign() ? `<option value="p1"${o.pattern !== 'p3' ? ' selected' : ''}>${L('ชื่อเดิม_ลงชื่อ', 'name_signed')}</option><option value="p3"${o.pattern === 'p3' ? ' selected' : ''}>${L('วันที่_ชื่อเดิม', 'date_name')}</option>` : `<option value="p1"${o.pattern === 'p1' ? ' selected' : ''}>${L('ชื่อเดิม_รับรองสำเนา_หน่วยงาน', 'name_certified_organisation')}</option><option value="p2"${o.pattern === 'p2' ? ' selected' : ''}>${L('ชื่อเดิม_รับรองสำเนา', 'name_certified')}</option><option value="p3"${o.pattern === 'p3' ? ' selected' : ''}>${L('วันที่_หน่วยงาน_ชื่อเดิม', 'date_organisation_name')}</option>`}</select>
           <p class="hint" id="namePreview" style="overflow-wrap:anywhere"></p></div>
         ${files.length > 1 ? `<div class="row"><div class="row-text"><b>${L('รวมทุกไฟล์เป็น PDF เดียว', 'Combine into one PDF')}</b><small>${L('สะดวกเมื่อหน่วยงานรับไฟล์เดียว', 'Handy when the bank accepts one upload')}</small></div><input class="switch" type="checkbox" id="chkCombine"${o.combine ? ' checked' : ''} aria-label="${L('รวมเป็นไฟล์เดียว', 'Combine')}"></div>` : ''}
       </div>`;
@@ -2817,7 +2866,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     $('#selPattern').addEventListener('change', (e) => { o.pattern = e.target.value; saveUi(); prev(); });
     $('#chkCombine')?.addEventListener('change', (e) => { o.combine = e.target.checked; saveUi(); prev(); });
     prev();
-    $('#exportFoot').innerHTML = `<button class="btn" type="button" data-action="export-close">${L('กลับไปแก้ไข', 'Keep editing')}</button><button class="btn btn-primary" type="button" data-action="export-run">${ic('stamp')}<span>${L('สร้าง PDF', 'Create PDF')}</span></button>`;
+    $('#exportFoot').innerHTML = `<button class="btn" type="button" data-action="export-close">${L('กลับไปแก้ไข', 'Keep editing')}</button><button class="btn btn-primary" type="button" data-action="export-run"${isSign() && !activeSig() ? ' disabled' : ''}>${ic('stamp')}<span>${L('สร้าง PDF', 'Create PDF')}</span></button>`;
   }
   function stampOpacityCanvas(stamp) { const c = mkCanvas(stamp.width, stamp.height); const x = c.getContext('2d'); x.globalAlpha = Number(S.opacity) || 0.85; x.drawImage(stamp, 0, 0); return c; }
   async function generateFile(f, onPage) {
@@ -2852,7 +2901,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       const pg = f.pages[i]; if (!pg || pg.excluded) continue;
       const pp = pdfPages[i]; const box = pp.getCropBox() || pp.getMediaBox(); const rot = ((pp.getRotation().angle % 360) + 360) % 360;
       const swapped = rot === 90 || rot === 270; const visW = swapped ? box.height : box.width; const visH = swapped ? box.width : box.height; const pl = getPlacement(pg.id);
-      if (S.watermarkEnabled) {
+      if (S.watermarkEnabled && !isSign()) {
         const rk = Math.round((visH / Math.max(1, visW)) * 1000);
         if (!wmCache.has(rk)) { const wc = mkCanvas(1240, Math.max(200, Math.round(1240 * (visH / Math.max(1, visW))))); drawWatermark(wc.getContext('2d'), wc.width, wc.height, true); wmCache.set(rk, await pdfDoc.embedPng(await canvasToBytes(wc, 'image/png'))); }
         pp.drawImage(wmCache.get(rk), drawOpts(box, rot, 0.5, 0.5, visW, visH, 0));
@@ -2867,7 +2916,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   async function runExport() {
     if (st.busy) return; st.busy = true;
     $('#exportModal').dataset.step = 'progress'; $('#exportIco').innerHTML = ic('stamp');
-    $('#exportTitle').textContent = L('กำลังประทับตราทุกหน้า…', 'Stamping every page…'); $('#exportSub').textContent = L('ประมวลผลในเครื่องนี้ ไม่มีการอัปโหลดเอกสาร', 'Processed on this device. Nothing is uploaded.');
+    $('#exportTitle').textContent = isSign() ? L('กำลังลงชื่อทุกหน้า…', 'Signing every page…') : L('กำลังประทับตราทุกหน้า…', 'Stamping every page…'); $('#exportSub').textContent = L('ประมวลผลในเครื่องนี้ ไม่มีการอัปโหลดเอกสาร', 'Processed on this device. Nothing is uploaded.');
     $('#exportBody').innerHTML = `<div class="progress"><i id="progBar"></i></div><div class="prog-meta"><span id="progText">…</span><span id="progPct">0%</span></div>`; $('#exportFoot').innerHTML = '';
     const files = st.files.filter((f) => f.pages.some((p) => !p.excluded)); const total = activeCount(); let doneAll = 0;
     try {
@@ -2896,7 +2945,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function showDone() {
     $('#exportModal').dataset.step = 'done'; const g = st.generated; const bytes = g.outputs.reduce((a, b) => a + b.bytes.length, 0);
-    $('#exportIco').innerHTML = ic('check'); $('#exportTitle').textContent = L('ไฟล์รับรองสำเนาพร้อมแล้ว', 'Your certified files are ready'); $('#exportSub').textContent = L('บันทึกลงประวัติแล้ว', 'Saved to history');
+    $('#exportIco').innerHTML = ic('check'); $('#exportTitle').textContent = isSign() ? L('ไฟล์ที่ลงชื่อพร้อมแล้ว', 'Your signed files are ready') : L('ไฟล์รับรองสำเนาพร้อมแล้ว', 'Your certified files are ready'); $('#exportSub').textContent = L('บันทึกลงประวัติแล้ว', 'Saved to history');
     $('#exportBody').innerHTML = `<div class="done-hero">${ic('check')}<span>${g.outputs.length} ${L('ไฟล์', 'file(s)')} · ${g.outputs.reduce((a, b) => a + b.pages, 0)} ${L('หน้า', 'pages')} · ${fmtBytes(bytes)}</span></div>
       <div class="out-list">${g.outputs.map((o, i) => `<div class="out-row"><span class="file-ico">PDF</span><span class="out-info"><span class="out-name">${esc(o.name)}</span><span class="out-meta">${o.pages} ${L('หน้า', 'pages')} · ${fmtBytes(o.bytes.length)}</span></span>
         <span class="out-actions"><button class="btn btn-sm" type="button" data-action="out-download" data-id="${i}">${ic('download', 'i-sm')}<span>${L('ดาวน์โหลด', 'Download')}</span></button><button class="btn btn-sm btn-soft" type="button" data-action="out-share" data-id="${i}">${ic('share', 'i-sm')}<span>${L('แชร์', 'Share')}</span></button></span></div>`).join('')}</div>
@@ -2908,7 +2957,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const downloadOutput = (o) => triggerDownload(new Blob([o.bytes], { type: 'application/pdf' }), o.name);
   async function downloadZip(outputs, prefix = 'TrueCopy') {
     const zip = new JSZip(); outputs.forEach((o) => zip.file(o.name, o.bytes));
-    triggerDownload(await zip.generateAsync({ type: 'blob' }), `${prefix}_${L('รับรองสำเนา', 'certified')}_${new Date().toISOString().slice(0, 10)}.zip`);
+    triggerDownload(await zip.generateAsync({ type: 'blob' }), `${prefix}_${isSign() ? L('ลงชื่อ', 'signed') : L('รับรองสำเนา', 'certified')}_${new Date().toISOString().slice(0, 10)}.zip`);
   }
 
   // ======================================================================
@@ -2916,8 +2965,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   // ======================================================================
   function recordHistory(files, pageCount, outputs) {
     const entry = { id: uid('hist'), createdAt: Date.now(), fileNames: files.map((f) => String(f.name).slice(0, 400)).slice(0, 100), templateId: activeTplId || null,
-      purposeText: String(resolvedLine() || S.certifyText || '').slice(0, 400), pageCount: Math.max(1, pageCount), outputPath: outputs.map((o) => o.name).join(', ').slice(0, 400) || null,
-      purpose: S.purpose, org: S.org, templateLine: S.templateLine };
+      purposeText: String(isSign() ? L('ลงชื่ออย่างเดียว', 'Signature only') : resolvedLine() || S.certifyText || '').slice(0, 400), pageCount: Math.max(1, pageCount), outputPath: outputs.map((o) => o.name).join(', ').slice(0, 400) || null,
+      ...(isSign() ? { mode: 'sign' } : { purpose: S.purpose, org: S.org, templateLine: S.templateLine }) };
     historyList.unshift(entry); historyList = historyList.slice(0, 100); saveHistory(); renderRecent(); renderNavCounts();
     cloud()?.saveHistoryEntry(cloudUser.uid, entry).catch(console.warn);
   }
@@ -2958,7 +3007,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function renderTplGrid() {
     if (!templates.length) { $('#tplGrid').innerHTML = `<div class="empty-list">${L('ยังไม่มีเทมเพลต บันทึกการตั้งค่าตราปัจจุบันได้จากช่องด้านบน', 'No templates yet. Save the current stamp settings above.')}</div>`; return; }
     $('#tplGrid').innerHTML = templates.map((t) => `<article class="tpl-card${t.id === defaultTplId ? ' is-default' : ''}"><div class="tpl-preview"><canvas data-tpl="${t.id}" width="10" height="10"></canvas></div>
-      <div class="tpl-body"><div class="tpl-name">${esc(t.name)}${t.id === defaultTplId ? `<span class="badge badge-accent">${ic('star', 'i-sm')}${L('ค่าเริ่มต้น', 'Default')}</span>` : ''}${t.id === activeTplId ? `<span class="badge badge-ok">${L('กำลังใช้', 'In use')}</span>` : ''}</div>
+      <div class="tpl-body"><div class="tpl-name">${esc(t.name)}${t.id === defaultTplId ? `<span class="badge badge-accent">${ic('star', 'i-sm')}${L('ค่าเริ่มต้น', 'Default')}</span>` : ''}${t.id === activeTplId ? `<span class="badge badge-ok">${L('กำลังใช้', 'In use')}</span>` : ''}${isSignTpl(t) ? `<span class="badge">${ic('sign', 'i-sm')}${L('ลงชื่ออย่างเดียว', 'Signature only')}</span>` : ''}</div>
         <div class="tpl-meta">${esc(fontLabel(t.font || 'Sarabun'))} · ${esc(t.color || '')} · ${Math.round(Number(t.angle) || 0)}° · ${Math.round((Number(t.stampScale) || 0.93) * 100)}%</div>
         <div class="btn-row"><button class="btn btn-sm btn-primary" type="button" data-action="tpl-use" data-id="${t.id}">${L('ใช้งาน', 'Use')}</button>
           <button class="btn btn-sm" type="button" data-action="tpl-default" data-id="${t.id}"${t.id === defaultTplId ? ' disabled' : ''}>${L('ตั้งเป็นค่าเริ่มต้น', 'Make default')}</button>
@@ -2966,7 +3015,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           <button class="btn btn-sm btn-ghost" type="button" data-action="tpl-delete" data-id="${t.id}" aria-label="${L('ลบ', 'Delete')}">${ic('trash', 'i-sm')}</button></div></div></article>`).join('');
     $$('#tplGrid canvas[data-tpl]').forEach(async (cv) => {
       const t = templates.find((x) => x.id === cv.dataset.tpl); if (!t) return;
-      const s = Object.assign({}, DEFAULTS); TPL_KEYS.forEach((k) => { if (t[k] !== undefined && t[k] !== null) s[k] = t[k]; }); s.activeSigId = S.activeSigId;
+      const s = Object.assign({}, DEFAULTS); TPL_KEYS.forEach((k) => { if (t[k] !== undefined && t[k] !== null) s[k] = t[k]; }); s.activeSigId = S.activeSigId; if (isSignTpl(t)) s.stampMode = 'sign';
       const stamp = await buildStamp(s, {}, 1); const w = 300; const h = Math.round((w * stamp.height) / stamp.width);
       cv.width = w * 2; cv.height = h * 2; cv.style.width = `${w}px`; cv.style.height = `${h}px`; const x = cv.getContext('2d'); x.globalAlpha = Number(t.opacity) || 0.85; x.drawImage(stamp, 0, 0, cv.width, cv.height);
     });
@@ -3492,7 +3541,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     if (vaultKey) { const raw = ls.json(KEYS.sigs, null); if (Array.isArray(raw)) await saveSigs(); } // encrypt any leftover plaintext vault
     const legacy = ls.json(KEYS.settings, {});
     if (!sigs.length && legacy && legacy.cleanSigDataUrl && !hasPin()) await addSignature(L('ลายเซ็นเดิม', 'Previous signature'), legacy.rawSigDataUrl || legacy.cleanSigDataUrl);
-    const t = defaultTplId && templates.find((x) => x.id === defaultTplId); if (t) applyTemplate(t, true);
+    const t = defaultTplId && templates.find((x) => x.id === defaultTplId); if (t && (!st.files.length || isSignTpl(t) === isSign())) applyTemplate(t, true); // never switch mode under open documents
     if (cloudUser && window.TrueCopyCloud && navigator.onLine !== false) await syncCloudDataAfterUnlock(cloudUser);
     if (S.activeSigId && !sigs.some((g) => g.id === S.activeSigId)) S.activeSigId = null;
     if (!S.activeSigId && sigs.length) S.activeSigId = sigs[0].id;
@@ -3640,7 +3689,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const canShareFiles = (files) => { try { return typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files }); } catch (e) { return false; } };
   function openShare(outputs, zipPrefix = 'TrueCopy') {
     if (!outputs || !outputs.length) return; const line = resolvedLine();
-    shareCtx = { outputs, zipPrefix, msg: L(`เอกสารรับรองสำเนาถูกต้อง${line ? ` (${line})` : ''}`, `Certified true copy${line ? ` (${line})` : ''}`) };
+    shareCtx = { outputs, zipPrefix, msg: isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง${line ? ` (${line})` : ''}`, `Certified true copy${line ? ` (${line})` : ''}`) };
     renderSharePick(); openModal('#shareModal');
   }
   const shareSummary = () => { const o = shareCtx.outputs; const b = o.reduce((a, x) => a + x.bytes.length, 0); return o.length === 1 ? `${o[0].name} · ${fmtBytes(b)}` : `${o.length} ${L('ไฟล์', 'files')} · ${fmtBytes(b)}`; };
@@ -3662,12 +3711,12 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const files = outs.map((o) => new File([o.bytes], o.name, { type: 'application/pdf' }));
     if (canShareFiles(files)) {
       filePickerActive = true;
-      try { await navigator.share({ files, title: outs.length === 1 ? outs[0].name : L(`เอกสารรับรองสำเนา ${outs.length} ไฟล์`, `${outs.length} certified documents`), text: shareCtx.msg }); closeModal('#shareModal'); return; }
+      try { await navigator.share({ files, title: outs.length === 1 ? outs[0].name : isSign() ? L(`เอกสารที่ลงชื่อแล้ว ${outs.length} ไฟล์`, `${outs.length} signed documents`) : L(`เอกสารรับรองสำเนา ${outs.length} ไฟล์`, `${outs.length} certified documents`), text: shareCtx.msg }); closeModal('#shareModal'); return; }
       catch (err) { if (err && err.name === 'AbortError') return; console.warn('Web Share failed, falling back to download:', err); }
       finally { setTimeout(() => { filePickerActive = false; }, 1200); }
     }
     if (outs.length === 1) downloadOutput(outs[0]); else await downloadZip(outs, shareCtx.zipPrefix);
-    const subject = encodeURIComponent(L(`เอกสารรับรองสำเนาถูกต้อง (${S.org || 'TrueCopy'})`, `Certified true copy (${S.org || 'TrueCopy'})`));
+    const subject = encodeURIComponent(isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง (${S.org || 'TrueCopy'})`, `Certified true copy (${S.org || 'TrueCopy'})`));
     const body = encodeURIComponent(`${shareCtx.msg}\n${L('(แนบไฟล์ PDF ที่ดาวน์โหลดไว้)', '(attach the downloaded PDF)')}`);
     const t = SHARE_TARGETS.find((x) => x.id === target);
     shareHead('download', L('ดาวน์โหลดไฟล์แล้ว', 'File downloaded'), shareSummary());
@@ -3735,6 +3784,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'reset-page': { const pg = activePage(); if (pg) { delete st.overrides[pg.id]; st.scope = 'all'; afterOverrideChange(); } break; }
       case 'apply-all': { const pg = activePage(); if (pg && st.overrides[pg.id]) { Object.assign(S, st.overrides[pg.id]); st.overrides = {}; st.scope = 'all'; afterOverrideChange(); persistSoon(); toast(L('ใช้ตำแหน่งนี้กับทุกหน้าแล้ว', 'Applied to every page')); } break; }
       case 'sig-use': await selectSignature(id || null); if (st.view === 'library') renderLibrary(); break;
+      case 'go-sign': setTab('sign'); break;
       case 'sig-draw': openDraw(); break;
       case 'sig-upload': $('#sigInput').click(); break;
       case 'sig-rename': { const g = sigs.find((x) => x.id === id); if (!g) break; const v = await confirmBox({ title: L('เปลี่ยนชื่อลายเซ็น', 'Rename signature'), ok: L('บันทึก', 'Save'), input: { value: g.name } }); if (v && v.trim()) { g.name = v.trim().slice(0, 60); await saveSigs(); cloud()?.saveSignature(cloudUser.uid, g).catch(console.warn); renderLibrary(); renderSigRow(); } break; }
@@ -3750,7 +3800,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'share-close': closeModal('#shareModal'); break;
       case 'share-back': renderSharePick(); break;
       case 'share-to': shareTo(id); break;
-      case 'hist-reuse': { const h = historyList.find((x) => x.id === id); if (!h) break; const t = h.templateId && templates.find((x) => x.id === h.templateId); if (t) applyTemplate(t, true); Object.assign(S, { purpose: h.purpose || S.purpose, org: h.org || S.org, templateLine: h.templateLine || S.templateLine }); activeTplId = t ? t.id : null; afterSettingsChange('*'); location.hash = '#certify'; setTab('text'); toast(L('ใช้ข้อความจากประวัติแล้ว', 'Wording loaded from history')); break; }
+      case 'hist-reuse': { const h = historyList.find((x) => x.id === id); if (!h) break; const t = h.templateId && templates.find((x) => x.id === h.templateId); if (t) applyTemplate(t, true); else if (switchMode(h.mode === 'sign' ? 'sign' : 'certify')) renderCertifyAll(); Object.assign(S, { purpose: h.purpose || S.purpose, org: h.org || S.org, templateLine: h.templateLine || S.templateLine }); activeTplId = t ? t.id : null; afterSettingsChange('*'); location.hash = '#certify'; setTab('text'); toast(L('ใช้ข้อความจากประวัติแล้ว', 'Wording loaded from history')); break; }
       case 'hist-delete': historyList = historyList.filter((x) => x.id !== id); saveHistory(); cloud()?.deleteHistoryEntry(cloudUser.uid, id).catch(console.warn); renderHistory(); renderNavCounts(); renderRecent(); break;
       case 'hist-clear': if (historyList.length && await confirmBox({ title: L('ล้างประวัติทั้งหมด?', 'Clear all history?'), body: L('ลบจากทุกอุปกรณ์ที่ซิงก์ กู้คืนไม่ได้', 'Removed from every synced device. This can’t be undone.'), ok: L('ล้างทั้งหมด', 'Clear all'), danger: true })) { const removed = historyList; historyList = []; saveHistory(); if (cloud()) removed.forEach((h) => window.TrueCopyCloud.deleteHistoryEntry(cloudUser.uid, h.id).catch(console.warn)); renderHistory(); renderNavCounts(); renderRecent(); } break;
       case 'ed-add': $('#edFileInput').click(); break;
@@ -3810,7 +3860,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       }
       case 'wipe': if (await confirmBox({ title: L('ล้างข้อมูลในเครื่องและออกจากระบบ?', 'Wipe this device and sign out?'), body: L('ลายเซ็น ประวัติ และการตั้งค่าในเครื่องนี้จะถูกลบ ข้อมูลบนคลาวด์ยังอยู่ เข้าสู่ระบบอีกครั้งเพื่อซิงก์กลับมา', 'Signatures, history and settings on this device are deleted. Cloud copies stay; sign in again to sync them back.'), ok: L('ล้างและออกจากระบบ', 'Wipe and sign out'), danger: true })) performSignOutAndWipe(); break;
       case 'install': if (deferredInstall) { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) { /* ignore */ } deferredInstall = null; renderPrefs(); } break;
-      case 'reset-defaults': if (await confirmBox({ title: L('คืนค่าตราประทับเริ่มต้น?', 'Reset the stamp to default?'), body: L('ลายเซ็นและเทมเพลตที่บันทึกไว้ไม่ถูกลบ', 'Saved signatures and templates are kept.'), ok: L('รีเซ็ต', 'Reset') })) { const keep = S.activeSigId; S = Object.assign({}, DEFAULTS, { activeSigId: keep }); st.overrides = {}; activeTplId = null; afterSettingsChange('*'); renderCertifyAll(); renderTplChips(); toast(L('คืนค่าเริ่มต้นแล้ว', 'Reset to default')); } break;
+      case 'reset-defaults': if (await confirmBox({ title: L('คืนค่าตราประทับเริ่มต้น?', 'Reset the stamp to default?'), body: L('ลายเซ็นและเทมเพลตที่บันทึกไว้ไม่ถูกลบ', 'Saved signatures and templates are kept.'), ok: L('รีเซ็ต', 'Reset') })) { const keep = S.activeSigId; S = Object.assign({}, DEFAULTS, { activeSigId: keep }); st.overrides = {}; st.otherOverrides = {}; activeTplId = null; afterSettingsChange('*'); renderCertifyAll(); renderTplChips(); toast(L('คืนค่าเริ่มต้นแล้ว', 'Reset to default')); } break;
       case 'skin-set': { ui.skin = id; saveUi(); applySkin(); renderSkinGrid(); const k = SKINS.find((x) => x.id === id); toast(L(`เปลี่ยนเป็นสไตล์ “${k.th}” แล้ว`, `Switched to “${k.en}”`), { ms: 1600 }); break; }
       case 'lock-google': startGoogleSignIn($('#lockSession') ? $('#lockSession').checked : sec.sessionOnly); break;
       case 'lock-offline': showLock('unlock', { key: 'offline' }); break;

@@ -55,6 +55,7 @@
 | Multi-file upload | PDF, JPG, PNG; drag and drop; images become PDF pages | 1 |
 | Restricted-use line | Supports variables, e.g. `ใช้เพื่อยื่น {purpose} กับ{org} เท่านั้น` | 1 |
 | Certification text | Default `รับรองสำเนาถูกต้อง`, editable | 1 |
+| Signature only (`ลงชื่ออย่างเดียว`, 2026-12-20) | Second mode next to `รับรองสำเนา`: puts only the signature on every page (optional name, date, page number). No certification wording, restricted-use line, lines or watermark; see section 11 | 8 |
 | Color and font | Default blue `#0D33BF`; choose color and Thai font | 1 |
 | Ink opacity & "Real Ink" blend | Opacity slider (default 85%) and multiply blend mode so numbers underneath stay readable | 1 |
 | Lines above and below | Frame the restricted-use line; on/off; dashed or solid | 1 |
@@ -339,6 +340,14 @@ Never deploy the project root. Until 2026-11-19 it was deployed that way, which 
 - Same `localStorage` keys as before: `truecopy_phase1_settings_v1` (settings; `activeSigId` is the selected signature), `truecopy_saved_signatures_v1` (array `{id,name,rawDataUrl,cleanDataUrl,threshold,tintSignature,createdAt}` or the AES-GCM vault `{encrypted:true,iv,ct}` when a PIN is set), `truecopy_saved_templates_v1` (flat template objects), `truecopy_default_template_id_v1`, `truecopy_history_v1`, `truecopy_security_v1`, `truecopy_lockout_until_v1`, `truecopy_theme_v1`, `truecopy_lang_v1`. New: `truecopy_ui_v2` (tab, panel ratio, app style, ink accent, export options, last share target) and `truecopy_migration_v2`.
 - Firestore payloads are whitelisted by the Firebase module (`toTemplatePayload` etc.), so new local-only fields (`showPageNo`, history `purpose/org/templateLine`) never reach the cloud; the Firestore rules were not changed.
 - `cleanDataUrl` is now stored untinted; the ink colour is applied when the stamp is drawn.
+
+### Signature-only mode (2026-12-20)
+
+- The switch `รับรองสำเนา / ลงชื่ออย่างเดียว` is at the top of the ข้อความ and ลายเซ็น tabs (`S.stampMode` = `certify` | `sign`). The page title shows the current mode. Elements marked `.certify-only` / `.sign-only` follow `#viewCertify[data-mode]`.
+- Each mode keeps its own position, angle, size, signature size and name/date/page-number switches (`MODE_KEYS`). The inactive mode's values wait in `S.otherLook`, and its per-page positions in `st.otherOverrides`. The certification wording is kept while signing. First-time signature look (`SIGN_LOOK`): 0°, lower right, 45% width.
+- A signature-only template is saved with blank `templateLine` and `certifyText` and `showLines: false` (`isSignTpl`), so it syncs under the **unchanged** Firestore rules. Using a template switches to its mode.
+- Output names: `<original name>_ลงชื่อ.pdf` or `<date>_<original name>.pdf`. History shows `ลงชื่ออย่างเดียว`. A file cannot be created in this mode without a signature.
+- Unlocking with documents open never lets the default template change the mode.
 
 ### Sharing (what is real)
 
