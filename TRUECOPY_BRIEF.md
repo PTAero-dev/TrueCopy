@@ -55,7 +55,7 @@
 | Multi-file upload | PDF, JPG, PNG; drag and drop; images become PDF pages | 1 |
 | Restricted-use line | Supports variables, e.g. `ใช้เพื่อยื่น {purpose} กับ{org} เท่านั้น` | 1 |
 | Certification text | Default `รับรองสำเนาถูกต้อง`, editable | 1 |
-| Signature only (`ลงชื่ออย่างเดียว`, 2026-12-20) | Second mode next to `รับรองสำเนา`: puts only the signature on every page (optional name, date, page number). No certification wording, restricted-use line, lines or watermark; see section 11 | 8 |
+| Signature only (`ลงชื่ออย่างเดียว`, 2026-12-20) | Second mode next to `รับรองสำเนา`: puts only the signature on every page or only on chosen pages (optional name, date, page number). No certification wording, restricted-use line, lines or watermark; see section 11 | 8 |
 | Color and font | Default blue `#0D33BF`; choose color and Thai font | 1 |
 | Ink opacity & "Real Ink" blend | Opacity slider (default 85%) and multiply blend mode so numbers underneath stay readable | 1 |
 | Lines above and below | Frame the restricted-use line; on/off; dashed or solid | 1 |
@@ -112,6 +112,7 @@ The user likes **Thai Niramit** or **Thai Sarabun**.
 - **Default:** Sarabun **Semi-bold (600)** since 2026-11-20 (was Bold), with Niramit and TH SarabunPSK Italic as choices.
 - **TH SarabunPSK Italic** is bundled as `fonts/THSarabunPSK-Italic.ttf` (SIPA/DIP licence: free to use and redistribute unmodified, may not be sold on its own; do not rename or modify the font file). It is declared with `@font-face` in `index.html` and cached by `sw.js`. SIPA fonts draw ~1.45× smaller than Google's Sarabun, so `FONT_SCALE` in the script enlarges them so the chosen point size matches. It has one weight; Semi-bold/Bold are browser-synthesised.
 - **Before every draw**, wait for the font to load, e.g. `await document.fonts.load('700 48px Sarabun')`. Otherwise the first stamp renders in a fallback font.
+- Google Fonts ships Thai and Latin/digits as **separate files**, so pass the text that will really be drawn to `document.fonts.load` (`ensureFont(font, weight, text)`). Waiting for Thai only let words like "Refinance" be drawn in a fallback font on a slow connection (fixed 2026-12-20).
 
 ---
 
@@ -345,6 +346,7 @@ Never deploy the project root. Until 2026-11-19 it was deployed that way, which 
 
 - The switch `รับรองสำเนา / ลงชื่ออย่างเดียว` is at the top of the ข้อความ and ลายเซ็น tabs (`S.stampMode` = `certify` | `sign`). The page title shows the current mode. Elements marked `.certify-only` / `.sign-only` follow `#viewCertify[data-mode]`.
 - Each mode keeps its own position, angle, size, signature size and name/date/page-number switches (`MODE_KEYS`). The inactive mode's values wait in `S.otherLook`, and its per-page positions in `st.otherOverrides`. The certification wording is kept while signing. First-time signature look (`SIGN_LOOK`): 0°, lower right, 45% width.
+- **Pages to sign:** in this mode the `All pages / This page` switch decides which pages are **signed** (`st.signPages`: `null` = all, else page ids), not which page is being moved. `This page` adds the page on screen; an unsigned page shows a banner to sign it too, and the ลายเซ็น tab can take a page off. Choosing `This page` before switching mode is kept. With chosen pages, moving the signature affects only the page on screen. Unsigned pages stay in the PDF; a file with no chosen page gets no output (unless files are combined). The choice lasts only while the documents are open.
 - A signature-only template is saved with blank `templateLine` and `certifyText` and `showLines: false` (`isSignTpl`), so it syncs under the **unchanged** Firestore rules. Using a template switches to its mode.
 - Output names: `<original name>_ลงชื่อ.pdf` or `<date>_<original name>.pdf`. History shows `ลงชื่ออย่างเดียว`. A file cannot be created in this mode without a signature.
 - Unlocking with documents open never lets the default template change the mode.

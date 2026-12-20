@@ -508,6 +508,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .page-pill .ovr-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--warn); }
 .ov-banner { top: 56px; left: 50%; transform: translateX(-50%); max-width: calc(100% - 24px); }
 .ov-banner .glass { display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; border-radius: 14px; font-size: 13px; font-weight: 600; color: var(--bad); }
+#unsignedBanner { width: max-content; }
+#unsignedBanner .glass { color: var(--text); }
 .hud { position: absolute; z-index: 4; left: 50%; top: 50%; transform: translate(-50%, -50%); padding: 6px 14px; border-radius: 999px;
   background: rgba(13, 18, 32, .82); color: #ffffff; font-weight: 700; font-size: 14px; font-variant-numeric: tabular-nums; pointer-events: none; opacity: 0; transition: opacity .15s; }
 .hud.show { opacity: 1; }
@@ -562,6 +564,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .thumb .tn { position: absolute; right: 2px; bottom: 2px; min-width: 16px; padding: 0 4px; border-radius: 5px; background: rgba(15, 20, 32, .72);
   color: #ffffff; font-size: 10px; font-weight: 700; line-height: 15px; font-variant-numeric: tabular-nums; text-align: center; }
 .thumb .td { position: absolute; left: 3px; top: 3px; width: 8px; height: 8px; border-radius: 50%; background: var(--warn); border: 1.5px solid #ffffff; }
+.thumb.signed .tn { background: var(--accent); color: var(--accent-on); }
 .thumb.excluded canvas { opacity: .25; }
 .thumb.excluded::after { content: ""; position: absolute; inset: 0;
   background: linear-gradient(to top right, transparent calc(50% - 1px), var(--bad) calc(50% - 1px), var(--bad) calc(50% + 1px), transparent calc(50% + 1px)); }
@@ -938,6 +941,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   display: flex; align-items: center; gap: 12px; max-width: min(520px, calc(100% - 32px)); padding: 10px 10px 10px 16px; border-radius: 14px;
   background: #141a26; color: #ffffff; box-shadow: var(--shadow-2); font-size: 14px; font-weight: 500; transition: transform .25s cubic-bezier(.2, .8, .2, 1); }
 .toast.show { transform: translate(-50%, 0); }
+.toast.has-action { width: max-content; }
 .toast span { flex: 1; min-width: 0; }
 .toast button { flex: none; border: 0; background: rgba(255, 255, 255, .14); color: #ffffff; font-weight: 700; border-radius: 9px; padding: 7px 12px; cursor: pointer; }
 .toast:not(.has-action) { padding-right: 16px; }
@@ -1095,7 +1099,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           </div>
         </div>
         <div class="ov ov-tl">
-          <div class="seg-mini glass" role="group" aria-label="ขอบเขตการปรับตำแหน่ง">
+          <div class="seg-mini glass" role="group" aria-label="หน้าที่มีผล">
             <button type="button" data-scope="all" aria-pressed="true"><svg class="i i-sm"><use href="#i-layers"/></svg><span data-en="All pages">ทุกหน้า</span></button>
             <button type="button" data-scope="page" aria-pressed="false"><svg class="i i-sm"><use href="#i-file"/></svg><span data-en="This page">หน้านี้</span></button>
           </div>
@@ -1110,6 +1114,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         <div class="ov ov-bc"><div class="page-pill glass" id="pagePill">—</div></div>
         <div class="ov ov-banner" id="exclBanner" hidden>
           <div class="glass"><svg class="i i-sm"><use href="#i-slash"/></svg><span data-en="This page is removed from the output">หน้านี้ถูกนำออกจากไฟล์ผลลัพธ์</span><button class="btn btn-sm btn-primary" type="button" data-action="toggle-exclude"><span data-en="Restore">กู้คืน</span></button></div>
+        </div>
+        <div class="ov ov-banner" id="unsignedBanner" hidden>
+          <div class="glass"><span data-en="Not signed">หน้านี้ไม่ลงชื่อ</span><button class="btn btn-sm btn-primary" type="button" data-action="sign-page-toggle"><span data-en="Sign this page too">ลงชื่อหน้านี้ด้วย</span></button></div>
         </div>
         <div class="hud" id="hud"></div>
         <div class="empty" id="emptyState" hidden>
@@ -1256,6 +1263,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
               <div class="group-title"><span data-en="Signature">ลายเซ็น</span><span class="badge" id="sigSyncNote" data-en="Synced">ซิงก์แล้ว</span></div>
               <div class="sig-row" id="sigRow"></div>
             </div>
+            <div class="group span-2 sign-only" id="signPagesGroup">
+              <div class="group-title"><span data-en="Pages to sign">หน้าที่จะลงชื่อ</span></div>
+              <div class="seg" role="group" aria-label="หน้าที่จะลงชื่อ">
+                <button type="button" data-scope="all" aria-pressed="true"><svg class="i i-sm"><use href="#i-layers"/></svg><span data-en="All pages">ทุกหน้า</span></button>
+                <button type="button" data-scope="page" aria-pressed="false"><svg class="i i-sm"><use href="#i-file"/></svg><span data-en="This page">หน้านี้</span></button>
+              </div>
+              <div class="status-note"><span id="signPagesText">—</span><button class="btn btn-sm" type="button" data-action="sign-page-toggle" id="btnSignPage"></button></div>
+            </div>
             <div class="group" id="sigAdjust">
               <div class="group-title"><span data-en="Adjust signature">ปรับลายเซ็น</span></div>
               <div class="range-field" id="thresholdField">
@@ -1356,14 +1371,18 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         <div class="pane" data-pane="place" role="tabpanel">
           <div class="pane-inner">
             <div class="group span-2">
-              <div class="seg" role="group" aria-label="ขอบเขต">
+              <div class="row sign-only" id="ownPosRow">
+                <div class="row-text"><b data-en="Own position for this page">ให้หน้านี้มีตำแหน่งของตัวเอง</b></div>
+                <input class="switch" type="checkbox" id="chkOwnPos" aria-label="ให้หน้านี้มีตำแหน่งของตัวเอง">
+              </div>
+              <div class="seg certify-only" role="group" aria-label="ขอบเขต">
                 <button type="button" data-scope="all" aria-pressed="true"><svg class="i i-sm"><use href="#i-layers"/></svg><span data-en="All pages">ปรับทุกหน้า</span></button>
                 <button type="button" data-scope="page" aria-pressed="false"><svg class="i i-sm"><use href="#i-file"/></svg><span data-en="This page only">เฉพาะหน้านี้</span></button>
               </div>
               <div class="status-note" id="scopeNote">
                 <span id="scopeText">—</span>
                 <button class="btn btn-sm" type="button" data-action="reset-page" id="btnResetPage" hidden><span data-en="Reset this page">รีเซ็ตหน้านี้</span></button>
-                <button class="btn btn-sm btn-soft" type="button" data-action="apply-all" id="btnApplyAll" hidden><span data-en="Use on all pages">ใช้กับทุกหน้า</span></button>
+                <button class="btn btn-sm btn-soft" type="button" data-action="apply-all" id="btnApplyAll" hidden><span class="certify-only" data-en="Use on all pages">ใช้กับทุกหน้า</span><span class="sign-only" data-en="Same position on every page">ใช้ตำแหน่งนี้ทุกหน้า</span></button>
               </div>
             </div>
             <div class="group">
@@ -2168,7 +2187,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const persistSoon = debounce(saveSettingsNow, 350);
 
   const st = {
-    view: 'certify', files: [], activeId: null, scope: 'all', overrides: {}, otherOverrides: {}, zoom: 1, handles: true, compare: false,
+    view: 'certify', files: [], activeId: null, scope: 'all', overrides: {}, otherOverrides: {}, signPages: null, zoom: 1, handles: true, compare: false,
     panelH: 0, collapsed: false, disp: null, lastRatio: 0.42, generated: null, customFonts: [], busy: false
   };
   let sigs = [];
@@ -2324,7 +2343,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const fscale = (fam) => FONT_SCALE[fam] || 1;
   const BUILTIN_FONTS = [{ f: 'Sarabun', th: 'Sarabun (สารบรรณ)', en: 'Sarabun' }, { f: 'Niramit', th: 'Niramit (นิรมิต)', en: 'Niramit' }, { f: 'TH SarabunPSK Italic', th: 'TH Sarabun ตัวเอียง', en: 'TH Sarabun Italic' }];
   const fontLabel = (f) => (String(f).startsWith('CustomFont_') ? String(f).slice(11) : f);
-  async function ensureFont(fam, w) { try { await document.fonts.load(`${w} 48px "${fam}"`, 'รับรองสำเนาถูกต้องเท่านั้นที่ปู่'); } catch (e) { /* fallback font */ } }
+  // Google Fonts ships Thai and Latin/digits as separate files: wait for the characters that are really drawn (names and dates always use 600).
+  async function ensureFont(fam, w, text) { try { await Promise.all([...new Set([String(w), '600'])].map((k) => document.fonts.load(`${k} 48px "${fam}"`, `รับรองสำเนาถูกต้องเท่านั้นที่ปู่${text}`))); } catch (e) { /* fallback font */ } }
   const stampCache = new Map();
   async function buildStamp(s, extra = {}, SS = 2) {
     const sigImg = extra.noSig ? null : await sigImageFor(s);
@@ -2334,9 +2354,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       s.showDate, s.dateValue, s.dateEra, s.dateFormat, s.useThaiDigits, sigImg ? s.activeSigId : '', g && g.cleanDataUrl ? g.cleanDataUrl.length : 0, s.tintSignature, s.sigScale, extra.pageText || '', SS]);
     if (stampCache.has(key)) return stampCache.get(key);
     const fam = s.font || 'Sarabun'; const fw = s.fontWeight || '600';
-    await ensureFont(fam, fw);
     const W = sign ? 420 : 820; const mainText = sign ? '' : resolvedLine(s); const cert = sign ? '' : String(s.certifyText || '').trim(); const lines = !sign && s.showLines;
     const signer = signerText(s); const date = formatDate(s); const pageText = extra.pageText || '';
+    await ensureFont(fam, fw, [mainText, cert, signer, date, pageText].join(' '));
     const base = (Number(s.fontSize) || 26) * 1.25 * fscale(fam);
     const m = mkCanvas(10, 10).getContext('2d');
     let mainPx = base;
@@ -2465,12 +2485,17 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const fileOf = (pg) => st.files.find((f) => f.id === pg.fileId);
   function activePage() { const ps = allPages(); return ps.find((p) => p.id === st.activeId) || ps[0] || null; }
   const activeCount = () => allPages().filter((p) => !p.excluded).length;
+  // Signature-only mode: which pages get the signature. null = every page, otherwise the chosen page ids.
+  const signsPage = (pg) => !isSign() || !st.signPages || st.signPages.includes(pg.id);
+  const signedNums = () => allPages().map((p, i) => (!p.excluded && signsPage(p) ? i + 1 : 0)).filter(Boolean);
+  const numRanges = (nums) => { const out = []; nums.forEach((n) => { const l = out[out.length - 1]; if (l && l[1] === n - 1) l[1] = n; else out.push([n, n]); }); return out.map(([a, b]) => (a === b ? `${a}` : b === a + 1 ? `${a}, ${b}` : `${a}-${b}`)).join(', '); };
+  const signedText = () => { const n = signedNums(); return n.length ? L(`ลงชื่อหน้า ${numRanges(n)}`, `Signing page${n.length > 1 ? 's' : ''} ${numRanges(n)}`) : L('ยังไม่ได้เลือกหน้าที่จะลงชื่อ', 'No page chosen to sign'); };
   const basePlacement = () => ({ stampScale: S.stampScale, angle: S.angle, posX: S.posX, posY: S.posY });
   const getPlacement = (pid) => (st.overrides[pid] ? { ...st.overrides[pid] } : basePlacement());
   const minScale = () => (isSign() ? 0.15 : 0.3); // a lone signature can be smaller than a full stamp
-  const editsPage = () => { const pg = activePage(); return !!pg && (st.scope === 'page' || !!st.overrides[pg.id]); };
+  const editsPage = () => { const pg = activePage(); return !!pg && (st.scope === 'page' || !!st.overrides[pg.id] || (isSign() && !!st.signPages)); };
   function setPlacement(patch, live = false) {
-    const pg = activePage();
+    const pg = activePage(); if (pg && !signsPage(pg)) { syncPlacementControls(); return; }
     if (pg && editsPage()) st.overrides[pg.id] = { ...getPlacement(pg.id), ...patch }; else Object.assign(S, patch);
     schedulePreview(); syncPlacementControls();
     if (!live) { commitSoon(); persistSoon(); scheduleThumbs(); invalidateOutputs(); renderScope(); }
@@ -2484,7 +2509,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     paper.hidden = false;
     let base; try { base = await pg.getBase(); } catch (e) { console.warn(e); return; }
     if (tok !== renderToken) return;
-    const stamp = !st.compare && !pg.excluded ? await stampFor(pg) : null; if (tok !== renderToken) return;
+    const stamp = !st.compare && !pg.excluded && signsPage(pg) ? await stampFor(pg) : null; if (tok !== renderToken) return;
     const sc = $('#stageScroll'); const pad = mq.wide.matches ? 48 : 28;
     const availW = Math.max(60, sc.clientWidth - pad); const availH = Math.max(60, sc.clientHeight - pad); const ratio = base.width / base.height;
     let dw = availW; let dh = dw / ratio; if (dh > availH) { dh = availH; dw = dh * ratio; }
@@ -2499,7 +2524,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const schedulePreview = rafThrottle(() => { renderPreview(); });
   function positionStampBox() {
     const box = $('#stampBox'); const pg = activePage();
-    if (!pg || st.compare || pg.excluded || !st.disp) { box.hidden = true; return; }
+    if (!pg || st.compare || pg.excluded || !signsPage(pg) || !st.disp) { box.hidden = true; return; }
     box.hidden = false; const p = getPlacement(pg.id); const { w, h } = st.disp; const bw = p.stampScale * w; const bh = bw * st.lastRatio;
     box.style.width = `${bw}px`; box.style.height = `${bh}px`; box.style.left = `${p.posX * w - bw / 2}px`; box.style.top = `${p.posY * h - bh / 2}px`;
     box.style.transform = `rotate(${-p.angle}deg)`; box.classList.toggle('no-handles', !st.handles);
@@ -2507,13 +2532,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function renderStageChrome() {
     const ps = allPages(); const pg = activePage(); const has = !!pg;
     $('#emptyState').hidden = has;
-    $$('#stage .ov').forEach((o) => { if (o.id !== 'exclBanner') o.hidden = !has; });
-    if (!has) { $('#exclBanner').hidden = true; return; }
+    $$('#stage .ov').forEach((o) => { if (!o.classList.contains('ov-banner')) o.hidden = !has; });
+    if (!has) { $('#exclBanner').hidden = true; $('#unsignedBanner').hidden = true; return; }
     const i = ps.indexOf(pg); $('#btnPrev').disabled = i <= 0; $('#btnNext').disabled = i >= ps.length - 1;
     $('.ov-ml').hidden = ps.length < 2; $('.ov-mr').hidden = ps.length < 2;
     const f = fileOf(pg);
     $('#pagePill').innerHTML = `${st.overrides[pg.id] ? '<i class="ovr-dot"></i>' : ''}<span class="tnum">${L('หน้า', 'Page')} ${i + 1} / ${ps.length}</span>${st.files.length > 1 ? `<span style="color:var(--text-3)">· ${L('ไฟล์', 'File')} ${st.files.indexOf(f) + 1}</span>` : ''}`;
-    $('#exclBanner').hidden = !pg.excluded; $('#btnHandles').setAttribute('aria-pressed', String(st.handles));
+    $('#exclBanner').hidden = !pg.excluded; $('#unsignedBanner').hidden = pg.excluded || signsPage(pg); $('#btnHandles').setAttribute('aria-pressed', String(st.handles));
     $('#zoomLabel').textContent = st.zoom === 1 ? L('พอดี', 'Fit') : `${Math.round(st.zoom * 100)}%`;
   }
   function goPage(delta) { const ps = allPages(); const i = ps.indexOf(activePage()); const n = clamp(i + delta, 0, ps.length - 1); if (n !== i && ps[n]) setActive(ps[n].id); }
@@ -2532,7 +2557,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       </div>`).join('') + add;
     renderStripActive(); renderThumbs();
   }
-  function renderStripActive() { const pg = activePage(); $$('#strip .thumb').forEach((t) => { const on = pg && t.dataset.pid === pg.id; t.classList.toggle('active', !!on); if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); }
+  function renderStripActive() { const pg = activePage(); $$('#strip .thumb').forEach((t) => { const on = pg && t.dataset.pid === pg.id; t.classList.toggle('active', !!on); t.classList.toggle('signed', isSign() && !!st.signPages && st.signPages.includes(t.dataset.pid)); if (on) t.scrollIntoView({ block: 'nearest', inline: 'nearest' }); }); }
   let thumbToken = 0;
   async function renderThumbs() {
     if (isLocked) return;
@@ -2540,7 +2565,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     for (const t of $$('#strip .thumb')) {
       const pg = allPages().find((p) => p.id === t.dataset.pid); if (!pg) continue;
       let th; try { th = await pg.getThumb(); } catch (e) { continue; } if (tok !== thumbToken) return;
-      const stamp = pg.excluded ? null : await stampFor(pg); if (tok !== thumbToken) return;
+      const stamp = pg.excluded || !signsPage(pg) ? null : await stampFor(pg); if (tok !== thumbToken) return;
       const c = t.querySelector('canvas'); if (!c) continue;
       c.width = th.width; c.height = th.height; const x = c.getContext('2d'); x.drawImage(th, 0, 0);
       if (stamp) { drawWatermark(x, c.width, c.height); drawStampOn(x, c.width, c.height, stamp, getPlacement(pg.id)); }
@@ -2569,7 +2594,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function renderSummary() {
     const ps = allPages(); const ex = ps.filter((p) => p.excluded).length;
-    $('#certSummary').textContent = st.files.length ? `${st.files.length} ${L('ไฟล์', 'files')} · ${ps.length - ex} ${L('หน้า', 'pages')}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}` : L('ยังไม่มีเอกสาร', 'No documents yet');
+    $('#certSummary').textContent = st.files.length ? `${st.files.length} ${L('ไฟล์', 'files')} · ${ps.length - ex} ${L('หน้า', 'pages')}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}${isSign() && st.signPages ? ` · ${signedText()}` : ''}` : L('ยังไม่มีเอกสาร', 'No documents yet');
   }
   function renderGenButton() {
     const b = $('#btnGenerate'); const ready = !!st.generated;
@@ -2614,15 +2639,17 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function switchMode(mode) {
     if (S.stampMode === mode) return false;
+    const only = mode === 'sign' && !st.signPages && editsPage() ? activePage().id : null; // "this page" stays "this page"
     const look = {}; MODE_KEYS.forEach((k) => { look[k] = S[k]; });
     Object.assign(S, S.otherLook || SIGN_LOOK, { stampMode: mode, otherLook: look });
-    [st.overrides, st.otherOverrides] = [st.otherOverrides, st.overrides]; st.scope = 'all';
+    [st.overrides, st.otherOverrides] = [st.otherOverrides, st.overrides]; st.scope = 'all'; if (only) st.signPages = [only];
     return true;
   }
   function setStampMode(mode) {
     if (!switchMode(mode)) return;
     activeTplId = null; renderTplChips(); afterSettingsChange('*'); renderCertifyAll();
     if (!isSign()) toast(L('กลับมาโหมดรับรองสำเนาแล้ว', 'Back to certified copy'));
+    else if (activeSig() && st.signPages) toast(signedText(), { action: L('ลงชื่อทุกหน้า', 'Sign all pages'), onAction: () => setScope('all') });
     else if (activeSig()) toast(L('ลงชื่ออย่างเดียว ไม่มีข้อความรับรองสำเนา', 'Signature only, no certification wording'));
     else toast(L('ยังไม่มีลายเซ็น เพิ่มลายเซ็นก่อน', 'No signature yet. Add one first.'), { action: L('เพิ่มลายเซ็น', 'Add signature'), onAction: () => setTab('sign'), ms: 5200 });
   }
@@ -2652,6 +2679,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     $$('#angleChips [data-angle]').forEach((b) => b.addEventListener('click', () => setPlacement({ angle: Number(b.dataset.angle) })));
     $$('#posGrid [data-pos]').forEach((b) => b.addEventListener('click', () => { const [px, py] = b.dataset.pos.split(',').map(Number); setPlacement({ posX: px, posY: py }); }));
     $$('[data-scope]').forEach((b) => b.addEventListener('click', () => setScope(b.dataset.scope)));
+    $('#chkOwnPos').addEventListener('change', (e) => { const pg = activePage(); if (!pg) return; st.scope = e.target.checked ? 'page' : 'all'; if (!e.target.checked && st.overrides[pg.id]) { delete st.overrides[pg.id]; afterOverrideChange(); } else renderScope(); });
     $$('[data-insert]').forEach((b) => b.addEventListener('click', () => {
       const inp = $('#inTplLine'); const tok = b.dataset.insert; const s0 = inp.selectionStart ?? inp.value.length; const s1 = inp.selectionEnd ?? inp.value.length;
       inp.value = inp.value.slice(0, s0) + tok + inp.value.slice(s1); inp.focus(); inp.setSelectionRange(s0 + tok.length, s0 + tok.length); setS('templateLine', inp.value);
@@ -2675,7 +2703,24 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     $$('.pane').forEach((p) => p.classList.toggle('active', p.dataset.pane === tab));
     if (st.collapsed) setCollapsed(false);
   }
+  function setSignPages(ids) { st.signPages = ids; st.scope = 'all'; afterOverrideChange(); renderStripActive(); renderSummary(); }
+  function setSignScope(v) {
+    const pg = activePage(); if (!pg) return; const cur = st.signPages;
+    if (v === 'all') {
+      if (!cur) return; const own = cur.includes(pg.id) && st.overrides[pg.id];
+      if (own) { Object.assign(S, own); delete st.overrides[pg.id]; persistSoon(); } // the position on screen becomes the shared one
+      setSignPages(null); toast(L('ลงชื่อทุกหน้า', 'Signing every page')); return;
+    }
+    if (cur && cur.includes(pg.id)) return;
+    setSignPages([...(cur || []), pg.id]);
+    toast(signedText(), signedNums().length > 1 ? { action: L('เฉพาะหน้านี้', 'Only this page'), onAction: () => setSignPages([pg.id]) } : {});
+  }
+  function toggleSignPage() {
+    const pg = activePage(); if (!pg) return; const cur = st.signPages || allPages().map((p) => p.id);
+    setSignPages(cur.includes(pg.id) ? cur.filter((x) => x !== pg.id) : [...cur, pg.id]); toast(signedText());
+  }
   function setScope(v) {
+    if (isSign()) { setSignScope(v); return; }
     const pg = activePage();
     if (v === 'all' && pg && st.overrides[pg.id]) {
       toast(L('หน้านี้มีตำแหน่งเฉพาะ จะใช้ตำแหน่งร่วมไหม?', 'This page has its own position. Use the shared one?'), { action: L('ใช้ตำแหน่งร่วม', 'Use shared'), onAction: () => { delete st.overrides[pg.id]; st.scope = 'all'; afterOverrideChange(); }, ms: 5200 });
@@ -2685,10 +2730,18 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function afterOverrideChange() { renderScope(); renderStageChrome(); syncPlacementControls(); schedulePreview(); scheduleThumbs(); commitSoon(); invalidateOutputs(); }
   function renderScope() {
-    const pg = activePage(); const ovr = pg && st.overrides[pg.id]; const eff = editsPage() ? 'page' : 'all';
-    $$('[data-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === eff)));
+    const pg = activePage(); const ovr = pg && st.overrides[pg.id]; const eff = editsPage() ? 'page' : 'all'; const picked = isSign() && !!st.signPages;
+    const on = !isSign() ? eff : !picked ? 'all' : pg && signsPage(pg) ? 'page' : ''; // signature-only: which pages are signed
+    $$('[data-scope]').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.scope === on)));
+    $('#signPagesGroup').hidden = !pg; $('#ownPosRow').hidden = picked || !pg; $('#chkOwnPos').checked = eff === 'page';
+    if (pg) {
+      const all = allPages().filter((p) => !p.excluded).length; const n = signedNums().length;
+      $('#signPagesText').textContent = picked ? `${signedText()}${n ? L(` (${n} จาก ${all} หน้า)`, ` (${n} of ${all})`) : ''}` : L(`ลงชื่อทุกหน้า (${all} หน้า)`, `Signing every page (${all})`);
+      $('#btnSignPage').textContent = signsPage(pg) ? L('ไม่ลงชื่อหน้านี้', 'Don’t sign this page') : L('ลงชื่อหน้านี้ด้วย', 'Sign this page too');
+    }
     const n = Object.keys(st.overrides).length; $('#scopeNote').classList.toggle('is-page', eff === 'page');
-    $('#scopeText').textContent = eff === 'page'
+    $('#scopeText').textContent = picked ? (pg && signsPage(pg) ? L('ปรับเฉพาะหน้านี้ หน้าอื่นไม่ขยับ', 'Moves this page only. Other pages stay put.') : L('หน้านี้ไม่ลงชื่อ จึงไม่มีตำแหน่งให้ปรับ', 'This page isn’t signed, so there is nothing to move.'))
+      : eff === 'page'
       ? (ovr ? L('หน้านี้ใช้ตำแหน่งเฉพาะของตัวเอง', 'This page uses its own position') : L('การปรับต่อไปจะมีผลเฉพาะหน้านี้', 'Changes will apply to this page only'))
       : (n ? L(`ใช้ตำแหน่งร่วมกันทุกหน้า (ยกเว้น ${n} หน้าที่ปรับเฉพาะ)`, `Shared position on all pages (except ${n} adjusted page${n > 1 ? 's' : ''})`) : L('ใช้ตำแหน่งร่วมกันทุกหน้า', 'Same position on every page'));
     $('#btnResetPage').hidden = !ovr; $('#btnApplyAll').hidden = !ovr;
@@ -2701,7 +2754,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function setupGestures() {
     const stage = $('#stage');
     stage.addEventListener('pointerdown', (e) => {
-      const pg = activePage(); if (!pg || pg.excluded || st.compare || e.button > 0 || e.target.closest('.ov')) return;
+      const pg = activePage(); if (!pg || pg.excluded || !signsPage(pg) || st.compare || e.button > 0 || e.target.closest('.ov')) return;
       gest.pts.set(e.pointerId, { x: e.clientX, y: e.clientY });
       if (gest.pts.size === 2 && (st.zoom === 1 || gest.mode)) { startPinch(); e.preventDefault(); return; }
       let mode = null; if (e.target.closest('.h-rot')) mode = 'rotate'; else if (e.target.closest('.h-size')) mode = 'resize'; else if (e.target.closest('#stampBox')) mode = 'move';
@@ -2762,11 +2815,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
   // ---- undo / redo ----
   const hist = { stack: [], idx: -1 };
-  const snapshot = () => JSON.stringify({ S, O: st.overrides, OO: st.otherOverrides, E: allPages().filter((p) => p.excluded).map((p) => p.id) });
+  const snapshot = () => JSON.stringify({ S, O: st.overrides, OO: st.otherOverrides, P: st.signPages, E: allPages().filter((p) => p.excluded).map((p) => p.id) });
   function commitHistory() { const s = snapshot(); if (hist.stack[hist.idx] === s) return; hist.stack = hist.stack.slice(0, hist.idx + 1); hist.stack.push(s); if (hist.stack.length > 100) hist.stack.shift(); hist.idx = hist.stack.length - 1; renderUndo(); }
   const commitSoon = debounce(commitHistory, 450);
   function restoreSnap(s) {
-    const o = JSON.parse(s); S = Object.assign({}, DEFAULTS, o.S); st.overrides = o.O || {}; st.otherOverrides = o.OO || {};
+    const o = JSON.parse(s); S = Object.assign({}, DEFAULTS, o.S); st.overrides = o.O || {}; st.otherOverrides = o.OO || {}; st.signPages = o.P || null;
     const ex = new Set(o.E || []); allPages().forEach((p) => { p.excluded = ex.has(p.id); });
     persistSoon(); invalidateOutputs(); renderCertifyAll(); renderFontCards(); renderSigRow(); renderUndo();
   }
@@ -2830,6 +2883,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     n = sanitize(n).replace(/_+/g, '_'); return `${n || `document_${fi + 1}`}.pdf`;
   }
   const combinedName = () => { if (isSign()) return `${L('รวมเอกสารลงชื่อ', 'signed_documents')}.pdf`; const org = sanitize(S.org); return `${stampIsEnglish() ? `certified_copies${org ? `_${org}` : ''}` : `รวมเอกสารรับรองสำเนา${org ? `_${org}` : ''}`}.pdf`; };
+  // Signature-only: a file with no chosen page stays untouched, so no copy of it is made (unless everything is combined into one PDF).
+  function exportFiles() {
+    const all = st.files.filter((f) => f.pages.some((p) => !p.excluded));
+    return !isSign() || (ui.exportOpts.combine && all.length > 1) ? all : all.filter((f) => f.pages.some((p) => !p.excluded && signsPage(p)));
+  }
   function openExport() {
     if (!activeCount()) { toast(L('ยังไม่มีหน้าเอกสารให้รับรอง', 'There are no pages to certify')); return; }
     if (st.generated) showDone(); else showCheck();
@@ -2840,12 +2898,13 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const extras = [signerText(), formatDate(), S.showPageNo ? L('เลขหน้า', 'page numbers') : ''].filter(Boolean); const nOvr = Object.keys(st.overrides).length;
     const forced = st.files.some((f) => f.locked || f.kind !== 'pdf');
     return [
-      { s: 'ok', t: L('เอกสาร', 'Documents'), d: `${st.files.length} ${L('ไฟล์', 'files')} · ${ps.length - ex} ${isSign() ? L('หน้าที่จะลงชื่อ', 'pages to sign') : L('หน้าที่จะประทับตรา', 'pages to stamp')}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}` },
+      { s: 'ok', t: L('เอกสาร', 'Documents'), d: `${st.files.length} ${L('ไฟล์', 'files')} · ${isSign() && st.signPages ? L(`ลงชื่อ ${signedNums().length} จาก ${ps.length - ex} หน้า`, `signing ${signedNums().length} of ${ps.length - ex} pages`) : `${ps.length - ex} ${isSign() ? L('หน้าที่จะลงชื่อ', 'pages to sign') : L('หน้าที่จะประทับตรา', 'pages to stamp')}`}${ex ? ` · ${L('นำออก', 'removed')} ${ex}` : ''}` },
       isSign() ? { s: 'info', t: L('ลงชื่ออย่างเดียว', 'Signature only'), d: L('ไม่มีข้อความรับรองสำเนาและข้อความจำกัดวัตถุประสงค์', 'No certification wording and no restricted-use line') }
         : line ? { s: 'ok', t: L('ข้อความจำกัดวัตถุประสงค์', 'Restricted-use line'), d: line, stamp: true } : { s: 'warn', t: L('ยังไม่มีข้อความวัตถุประสงค์', 'No restricted-use line'), d: L('ควรระบุว่าใช้ยื่นกับหน่วยงานใด เพื่อป้องกันการนำสำเนาไปใช้ผิดวัตถุประสงค์', 'Name the organisation so the copy can’t be reused elsewhere.'), fix: 'text' },
+      ...(isSign() && st.signPages ? [signedNums().length ? { s: 'ok', t: L('หน้าที่จะลงชื่อ', 'Pages to sign'), d: signedText() } : { s: 'warn', t: L('ยังไม่ได้เลือกหน้าที่จะลงชื่อ', 'No page chosen to sign'), d: L('เลือกอย่างน้อย 1 หน้าก่อนจึงจะสร้างไฟล์ได้', 'Choose at least one page before creating the file.'), fix: 'sign' }] : []),
       g ? { s: 'ok', t: L('ลายเซ็น', 'Signature'), d: g.name } : { s: 'warn', t: L('ยังไม่ได้ใส่ลายเซ็น', 'No signature yet'), d: isSign() ? L('เพิ่มหรือเลือกลายเซ็นก่อนจึงจะสร้างไฟล์ได้', 'Add or choose a signature before creating the file.') : L('สำเนาที่รับรองถูกต้องต้องมีลายเซ็นเจ้าของเอกสาร', 'A certified copy needs the owner’s signature.'), fix: 'sign' },
       { s: 'info', t: L('ใต้ลายเซ็น', 'Under the signature'), d: extras.length ? extras.join(' · ') : L('ไม่แสดงชื่อ วันที่ หรือเลขหน้า', 'No name, date or page number') },
-      ...(nOvr ? [{ s: 'info', t: L('ตำแหน่งเฉพาะหน้า', 'Per-page positions'), d: L(`${nOvr} หน้าใช้ตำแหน่งของตัวเอง`, `${nOvr} page(s) use their own position`) }] : []),
+      ...(nOvr && !(isSign() && st.signPages) ? [{ s: 'info', t: L('ตำแหน่งเฉพาะหน้า', 'Per-page positions'), d: L(`${nOvr} หน้าใช้ตำแหน่งของตัวเอง`, `${nOvr} page(s) use their own position`) }] : []),
       S.flatten ? { s: 'ok', t: L('ป้องกันการแก้ไข', 'Tamper protection'), d: `Flatten ${L('เปิด', 'on')}${S.watermarkEnabled && !isSign() ? ` · ${L('ลายน้ำ', 'watermark')} ${L('เปิด', 'on')}` : ''}` }
         : { s: 'warn', t: L('Flatten ปิดอยู่', 'Flatten is off'), d: `${L('ผู้อื่นอาจลบตราหรือดึงลายเซ็นออกด้วยโปรแกรมแก้ PDF', 'Someone could remove the stamp or copy your signature in a PDF editor.')}${forced ? L(' (ไฟล์มีรหัสผ่านและรูปภาพจะ Flatten เสมอ)', ' (locked PDFs and photos are always flattened)') : ''}`, fix: 'protect' }
     ];
@@ -2862,21 +2921,22 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           <p class="hint" id="namePreview" style="overflow-wrap:anywhere"></p></div>
         ${files.length > 1 ? `<div class="row"><div class="row-text"><b>${L('รวมทุกไฟล์เป็น PDF เดียว', 'Combine into one PDF')}</b><small>${L('สะดวกเมื่อหน่วยงานรับไฟล์เดียว', 'Handy when the bank accepts one upload')}</small></div><input class="switch" type="checkbox" id="chkCombine"${o.combine ? ' checked' : ''} aria-label="${L('รวมเป็นไฟล์เดียว', 'Combine')}"></div>` : ''}
       </div>`;
-    const prev = () => { const fs = st.files.filter((f) => f.pages.some((p) => !p.excluded)); $('#namePreview').textContent = o.combine && fs.length > 1 ? `→ ${combinedName()}` : `→ ${outName(fs[0], 0)}${fs.length > 1 ? L(` และอีก ${fs.length - 1} ไฟล์`, ` and ${fs.length - 1} more`) : ''}`; };
+    const prev = () => { const fs = exportFiles(); const skipped = files.length - fs.length; if (!fs.length) { $('#namePreview').textContent = ''; return; } $('#namePreview').textContent = (o.combine && fs.length > 1 ? `→ ${combinedName()}` : `→ ${outName(fs[0], 0)}${fs.length > 1 ? L(` และอีก ${fs.length - 1} ไฟล์`, ` and ${fs.length - 1} more`) : ''}`) + (skipped ? L(` (ไม่สร้างไฟล์ที่ไม่มีหน้าลงชื่อ ${skipped} ไฟล์)`, ` (${skipped} file${skipped > 1 ? 's' : ''} with no signed page left out)`) : ''); };
     $('#selPattern').addEventListener('change', (e) => { o.pattern = e.target.value; saveUi(); prev(); });
     $('#chkCombine')?.addEventListener('change', (e) => { o.combine = e.target.checked; saveUi(); prev(); });
     prev();
-    $('#exportFoot').innerHTML = `<button class="btn" type="button" data-action="export-close">${L('กลับไปแก้ไข', 'Keep editing')}</button><button class="btn btn-primary" type="button" data-action="export-run"${isSign() && !activeSig() ? ' disabled' : ''}>${ic('stamp')}<span>${L('สร้าง PDF', 'Create PDF')}</span></button>`;
+    $('#exportFoot').innerHTML = `<button class="btn" type="button" data-action="export-close">${L('กลับไปแก้ไข', 'Keep editing')}</button><button class="btn btn-primary" type="button" data-action="export-run"${isSign() && (!activeSig() || !signedNums().length) ? ' disabled' : ''}>${ic('stamp')}<span>${L('สร้าง PDF', 'Create PDF')}</span></button>`;
   }
   function stampOpacityCanvas(stamp) { const c = mkCanvas(stamp.width, stamp.height); const x = c.getContext('2d'); x.globalAlpha = Number(S.opacity) || 0.85; x.drawImage(stamp, 0, 0); return c; }
   async function generateFile(f, onPage) {
     const { PDFDocument, degrees, BlendMode } = PDFLib;
+    if (S.watermarkEnabled && !isSign()) await ensureFont(S.font, '600', watermarkText());
     const pages = f.pages.filter((p) => !p.excluded); const mustFlatten = S.flatten || f.locked || f.kind !== 'pdf';
     if (mustFlatten) {
       const out = await PDFDocument.create();
       for (const [i, pg] of pages.entries()) {
         const c = await renderSrc(pg.src, 2200, 184); const x = c.getContext('2d');
-        drawWatermark(x, c.width, c.height); drawStampOn(x, c.width, c.height, await stampFor(pg, 4), getPlacement(pg.id));
+        drawWatermark(x, c.width, c.height); if (signsPage(pg)) drawStampOn(x, c.width, c.height, await stampFor(pg, 4), getPlacement(pg.id));
         const jpg = await out.embedJpg(await canvasToBytes(c, 'image/jpeg', 0.84)); c.width = 0; c.height = 0;
         let w = pg.w; let h = pg.h; if (pg.src.kind === 'image') { w = Math.min(842, pg.w * 0.75); h = w * (pg.h / pg.w); }
         out.addPage([w, h]).drawImage(jpg, { x: 0, y: 0, width: w, height: h });
@@ -2906,6 +2966,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         if (!wmCache.has(rk)) { const wc = mkCanvas(1240, Math.max(200, Math.round(1240 * (visH / Math.max(1, visW))))); drawWatermark(wc.getContext('2d'), wc.width, wc.height, true); wmCache.set(rk, await pdfDoc.embedPng(await canvasToBytes(wc, 'image/png'))); }
         pp.drawImage(wmCache.get(rk), drawOpts(box, rot, 0.5, 0.5, visW, visH, 0));
       }
+      if (!signsPage(pg)) { done++; onPage(done, pages.length); continue; }
       const se = await getStampEmbed(pg); const dw = visW * (Number(pl.stampScale) || 0.93);
       pp.drawImage(se.img, drawOpts(box, rot, Number(pl.posX) || 0.5, Number(pl.posY) || 0.5, dw, dw * se.ratio, Number(pl.angle) || 0));
       done++; onPage(done, pages.length); await sleep(6);
@@ -2916,9 +2977,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   async function runExport() {
     if (st.busy) return; st.busy = true;
     $('#exportModal').dataset.step = 'progress'; $('#exportIco').innerHTML = ic('stamp');
-    $('#exportTitle').textContent = isSign() ? L('กำลังลงชื่อทุกหน้า…', 'Signing every page…') : L('กำลังประทับตราทุกหน้า…', 'Stamping every page…'); $('#exportSub').textContent = L('ประมวลผลในเครื่องนี้ ไม่มีการอัปโหลดเอกสาร', 'Processed on this device. Nothing is uploaded.');
+    $('#exportTitle').textContent = isSign() ? L('กำลังลงชื่อ…', 'Signing…') : L('กำลังประทับตราทุกหน้า…', 'Stamping every page…'); $('#exportSub').textContent = L('ประมวลผลในเครื่องนี้ ไม่มีการอัปโหลดเอกสาร', 'Processed on this device. Nothing is uploaded.');
     $('#exportBody').innerHTML = `<div class="progress"><i id="progBar"></i></div><div class="prog-meta"><span id="progText">…</span><span id="progPct">0%</span></div>`; $('#exportFoot').innerHTML = '';
-    const files = st.files.filter((f) => f.pages.some((p) => !p.excluded)); const total = activeCount(); let doneAll = 0;
+    const files = exportFiles(); const total = files.reduce((a, f) => a + f.pages.filter((p) => !p.excluded).length, 0); let doneAll = 0;
     try {
       let outputs = [];
       for (const [fi, f] of files.entries()) {
@@ -2965,7 +3026,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   // ======================================================================
   function recordHistory(files, pageCount, outputs) {
     const entry = { id: uid('hist'), createdAt: Date.now(), fileNames: files.map((f) => String(f.name).slice(0, 400)).slice(0, 100), templateId: activeTplId || null,
-      purposeText: String(isSign() ? L('ลงชื่ออย่างเดียว', 'Signature only') : resolvedLine() || S.certifyText || '').slice(0, 400), pageCount: Math.max(1, pageCount), outputPath: outputs.map((o) => o.name).join(', ').slice(0, 400) || null,
+      purposeText: String(isSign() ? `${L('ลงชื่ออย่างเดียว', 'Signature only')}${st.signPages ? ` · ${signedText()}` : ''}` : resolvedLine() || S.certifyText || '').slice(0, 400), pageCount: Math.max(1, pageCount), outputPath: outputs.map((o) => o.name).join(', ').slice(0, 400) || null,
       ...(isSign() ? { mode: 'sign' } : { purpose: S.purpose, org: S.org, templateLine: S.templateLine }) };
     historyList.unshift(entry); historyList = historyList.slice(0, 100); saveHistory(); renderRecent(); renderNavCounts();
     cloud()?.saveHistoryEntry(cloudUser.uid, entry).catch(console.warn);
@@ -3552,7 +3613,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     resetIdleTimer();
   }
   function wipeLocalSensitiveData(wipeSecurity = false) {
-    clearTimeout(idleTimer); idleTimer = null; vaultKey = null; sigs = []; templates = []; historyList = []; st.files = []; st.activeId = null; st.generated = null;
+    clearTimeout(idleTimer); idleTimer = null; vaultKey = null; sigs = []; templates = []; historyList = []; st.files = []; st.activeId = null; st.generated = null; st.signPages = null;
     defaultTplId = null; activeTplId = null; S = { ...DEFAULTS }; stampCache.clear(); tintCache.clear();
     [KEYS.sigs, KEYS.tpls, KEYS.hist, KEYS.defTpl, KEYS.settings].forEach((k) => ls.del(k));
     if (wipeSecurity) { [KEYS.sec, KEYS.lockout].forEach((k) => ls.del(k)); sec = loadSecurityConfig(); }
@@ -3756,8 +3817,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'file-go': { const f = st.files.find((x) => x.id === id); if (f) setActive(f.pages[0].id); break; }
       case 'file-remove': {
         const i = st.files.findIndex((x) => x.id === id); if (i < 0) break; const [f] = st.files.splice(i, 1);
-        if (f.pages.some((p) => p.id === st.activeId)) st.activeId = allPages()[0]?.id || null; invalidateOutputs(); renderCertifyAll();
-        toast(L(`นำ “${f.name}” ออกแล้ว`, `Removed “${f.name}”`), { action: L('เลิกทำ', 'Undo'), onAction: () => { st.files.splice(i, 0, f); renderCertifyAll(); } }); break;
+        if (f.pages.some((p) => p.id === st.activeId)) st.activeId = allPages()[0]?.id || null; const picked = st.signPages; if (!st.files.length) st.signPages = null; invalidateOutputs(); renderCertifyAll();
+        toast(L(`นำ “${f.name}” ออกแล้ว`, `Removed “${f.name}”`), { action: L('เลิกทำ', 'Undo'), onAction: () => { st.files.splice(i, 0, f); if (!st.signPages) st.signPages = picked; renderCertifyAll(); } }); break;
       }
       case 'tpl-new': $('#tplSaveForm').hidden = false; $('#inTplName').focus(); break;
       case 'tpl-cancel': $('#tplSaveForm').hidden = true; break;
@@ -3782,9 +3843,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'date-today': { const d = new Date(); setS('dateValue', `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`); break; }
       case 'pick-font': $('#fontInput').click(); break;
       case 'reset-page': { const pg = activePage(); if (pg) { delete st.overrides[pg.id]; st.scope = 'all'; afterOverrideChange(); } break; }
-      case 'apply-all': { const pg = activePage(); if (pg && st.overrides[pg.id]) { Object.assign(S, st.overrides[pg.id]); st.overrides = {}; st.scope = 'all'; afterOverrideChange(); persistSoon(); toast(L('ใช้ตำแหน่งนี้กับทุกหน้าแล้ว', 'Applied to every page')); } break; }
+      case 'apply-all': { const pg = activePage(); if (pg && st.overrides[pg.id]) { Object.assign(S, st.overrides[pg.id]); st.overrides = {}; st.scope = 'all'; afterOverrideChange(); persistSoon(); toast(isSign() ? L('ทุกหน้าที่ลงชื่อใช้ตำแหน่งนี้แล้ว', 'Every signed page now uses this position') : L('ใช้ตำแหน่งนี้กับทุกหน้าแล้ว', 'Applied to every page')); } break; }
       case 'sig-use': await selectSignature(id || null); if (st.view === 'library') renderLibrary(); break;
       case 'go-sign': setTab('sign'); break;
+      case 'sign-page-toggle': toggleSignPage(); break;
       case 'sig-draw': openDraw(); break;
       case 'sig-upload': $('#sigInput').click(); break;
       case 'sig-rename': { const g = sigs.find((x) => x.id === id); if (!g) break; const v = await confirmBox({ title: L('เปลี่ยนชื่อลายเซ็น', 'Rename signature'), ok: L('บันทึก', 'Save'), input: { value: g.name } }); if (v && v.trim()) { g.name = v.trim().slice(0, 60); await saveSigs(); cloud()?.saveSignature(cloudUser.uid, g).catch(console.warn); renderLibrary(); renderSigRow(); } break; }
@@ -3860,7 +3922,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       }
       case 'wipe': if (await confirmBox({ title: L('ล้างข้อมูลในเครื่องและออกจากระบบ?', 'Wipe this device and sign out?'), body: L('ลายเซ็น ประวัติ และการตั้งค่าในเครื่องนี้จะถูกลบ ข้อมูลบนคลาวด์ยังอยู่ เข้าสู่ระบบอีกครั้งเพื่อซิงก์กลับมา', 'Signatures, history and settings on this device are deleted. Cloud copies stay; sign in again to sync them back.'), ok: L('ล้างและออกจากระบบ', 'Wipe and sign out'), danger: true })) performSignOutAndWipe(); break;
       case 'install': if (deferredInstall) { try { deferredInstall.prompt(); await deferredInstall.userChoice; } catch (e) { /* ignore */ } deferredInstall = null; renderPrefs(); } break;
-      case 'reset-defaults': if (await confirmBox({ title: L('คืนค่าตราประทับเริ่มต้น?', 'Reset the stamp to default?'), body: L('ลายเซ็นและเทมเพลตที่บันทึกไว้ไม่ถูกลบ', 'Saved signatures and templates are kept.'), ok: L('รีเซ็ต', 'Reset') })) { const keep = S.activeSigId; S = Object.assign({}, DEFAULTS, { activeSigId: keep }); st.overrides = {}; st.otherOverrides = {}; activeTplId = null; afterSettingsChange('*'); renderCertifyAll(); renderTplChips(); toast(L('คืนค่าเริ่มต้นแล้ว', 'Reset to default')); } break;
+      case 'reset-defaults': if (await confirmBox({ title: L('คืนค่าตราประทับเริ่มต้น?', 'Reset the stamp to default?'), body: L('ลายเซ็นและเทมเพลตที่บันทึกไว้ไม่ถูกลบ', 'Saved signatures and templates are kept.'), ok: L('รีเซ็ต', 'Reset') })) { const keep = S.activeSigId; S = Object.assign({}, DEFAULTS, { activeSigId: keep }); st.overrides = {}; st.otherOverrides = {}; st.signPages = null; activeTplId = null; afterSettingsChange('*'); renderCertifyAll(); renderTplChips(); toast(L('คืนค่าเริ่มต้นแล้ว', 'Reset to default')); } break;
       case 'skin-set': { ui.skin = id; saveUi(); applySkin(); renderSkinGrid(); const k = SKINS.find((x) => x.id === id); toast(L(`เปลี่ยนเป็นสไตล์ “${k.th}” แล้ว`, `Switched to “${k.en}”`), { ms: 1600 }); break; }
       case 'lock-google': startGoogleSignIn($('#lockSession') ? $('#lockSession').checked : sec.sessionOnly); break;
       case 'lock-offline': showLock('unlock', { key: 'offline' }); break;
