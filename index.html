@@ -1084,11 +1084,21 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .sc-crop { background: #171b23; }
 .sc-crop > canvas { position: absolute; left: 0; top: 0; touch-action: none; }
 .sc-crop > canvas:focus-visible { outline-offset: -4px; }
-.sc-out { background: var(--mat); display: grid; place-items: center; }
+.sc-out { background: var(--mat); }
+.sc-outbox { position: absolute; inset: 0; display: grid; place-items: center; overflow: hidden; }
+.sc-outbox.zoomed { display: block; overflow: auto; overscroll-behavior: contain; }
+.sc-outbox canvas { cursor: zoom-in; }
+.sc-outbox.zoomed canvas { margin: 14px auto; cursor: zoom-out; }
+.sc-zoom { position: absolute; right: 12px; bottom: 12px; }
+.sc-zoom[aria-pressed="true"] { background: var(--accent); color: var(--accent-on); }
+.sc-warn span { flex: 0 1 auto; min-width: 0; }
+.sc-warn div { display: flex; gap: 8px; }
+.sc-warn div[hidden] { display: none; }
+.sc-warn button { flex: none; min-height: 34px; padding: 4px 11px; border: 1.5px solid currentColor; border-radius: 9px; background: transparent; color: inherit; font-size: 13px; font-weight: 700; white-space: nowrap; cursor: pointer; pointer-events: auto; }
 .sc-out canvas { display: block; background: var(--paper); box-shadow: 0 8px 26px rgba(0, 0, 0, .22); }
 .scan[data-tab="crop"] .sc-out, .scan[data-tab="look"] .sc-crop { display: none; }
 .sc-loupe { position: absolute; top: 10px; width: 118px; height: 118px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 4px 18px rgba(0, 0, 0, .5); pointer-events: none; }
-.sc-warn { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px; background: var(--warn-soft); background-color: #fcefd8; color: #7a4700; font-size: 13px; font-weight: 600; line-height: 1.35; pointer-events: none; }
+.sc-warn { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px; background: var(--warn-soft); background-color: #fcefd8; color: #7a4700; font-size: 13px; font-weight: 600; line-height: 1.35; pointer-events: none; flex-wrap: wrap; justify-content: center; }
 .sc-cap { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(11, 14, 20, .66); color: #ffffff; font-size: 12px; font-weight: 600; pointer-events: none; }
 .sc-tabs { grid-area: tabs; background: var(--surface); border-top: 1px solid var(--line); padding: 8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
 .sc-tools { grid-area: tools; background: var(--surface); min-width: 0; min-height: 0; max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
@@ -1957,9 +1967,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     <div class="sc-view sc-crop" id="scCropView">
       <canvas id="scCrop" tabindex="0" role="application"></canvas>
       <canvas class="sc-loupe" id="scLoupe" hidden></canvas>
-      <div class="sc-warn" id="scWarn" hidden><svg class="i i-sm"><use href="#i-alert"/></svg><span></span></div>
+      <div class="sc-warn" id="scWarn" hidden><svg class="i i-sm"><use href="#i-alert"/></svg><span></span><div id="scWarnDo" hidden><button type="button" data-action="scan-retake" data-en="Retake">ถ่ายใหม่</button><button type="button" data-action="scan-soft-ok" data-en="Keep it">ใช้ภาพนี้</button></div></div>
     </div>
-    <div class="sc-view sc-out" id="scOutView"><canvas id="scOut" width="1" height="1"></canvas></div>
+    <div class="sc-view sc-out" id="scOutView"><div class="sc-outbox" id="scOutBox"><canvas id="scOut" width="1" height="1"></canvas></div><button class="ov-btn sc-zoom" type="button" id="btnScZoom" data-action="scan-zoom" aria-pressed="false" aria-label="ซูมดูความคมชัด" data-en-title="Zoom in to check the print"><svg class="i"><use href="#i-zoom"/></svg></button></div>
   </div>
   <div class="sc-tabs"><div class="seg">
     <button type="button" data-action="scan-tab" data-id="crop"><svg class="i i-sm"><use href="#i-fit"/></svg><span data-en="Edges">ขอบกระดาษ</span></button>
@@ -3268,7 +3278,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     if (mustFlatten) {
       const out = await PDFDocument.create();
       for (const [i, pg] of pages.entries()) {
-        const c = await renderSrc(pg.src, 2200, 184); const x = c.getContext('2d');
+        const fine = pg.src.dpi > 184; const c = await renderSrc(pg.src, fine ? 3600 : 2200, fine ? pg.src.dpi : 184); const x = c.getContext('2d');
         drawWatermark(x, c.width, c.height); if (signsPage(pg)) drawStampOn(x, c.width, c.height, await stampFor(pg, 4), getPlacement(pg.id));
         const jpg = await out.embedJpg(await canvasToBytes(c, 'image/jpeg', 0.84)); c.width = 0; c.height = 0;
         let w = pg.w; let h = pg.h; if (pg.src.kind === 'image') { w = Math.min(842, pg.w * 0.75); h = w * (pg.h / pg.w); }
@@ -3322,12 +3332,12 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           if ($('#progBar')) { $('#progBar').style.width = `${pct}%`; $('#progPct').textContent = `${pct}%`; $('#progText').textContent = `${L('ไฟล์', 'File')} ${fi + 1}/${files.length} · ${L('หน้า', 'page')} ${p}/${n}`; }
         });
         doneAll += f.pages.filter((p) => !p.excluded).length;
-        outputs.push({ name: outName(f, fi), bytes, pages: f.pages.filter((p) => !p.excluded).length });
+        const kept = f.pages.filter((p) => !p.excluded); outputs.push({ name: outName(f, fi), bytes, pages: kept.length, dpi: kept.map((p) => p.src.dpi || 0) });
       }
       if (ui.exportOpts.combine && outputs.length > 1) {
         const { PDFDocument } = PDFLib; const merged = await PDFDocument.create();
         for (const o of outputs) { const d = await PDFDocument.load(o.bytes); (await merged.copyPages(d, d.getPageIndices())).forEach((p) => merged.addPage(p)); }
-        outputs = [{ name: combinedName(), bytes: await merged.save(), pages: total }];
+        outputs = [{ name: combinedName(), bytes: await merged.save(), pages: total, dpi: outputs.flatMap((o) => o.dpi) }];
       }
       const used = new Set(); outputs.forEach((o) => { let n = o.name; let k = 2; while (used.has(n)) { n = o.name.replace(/\.pdf$/i, ` (${k}).pdf`); k++; } used.add(n); o.name = n; });
       st.generated = { outputs, at: Date.now() };
@@ -3539,7 +3549,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           const emb = f.mime === 'image/png' ? await out.embedPng(f.rawBytes) : await out.embedJpg(f.rawBytes);
           const w = Math.min(842, it.page.w * 0.75); const h = w * (it.page.h / it.page.w); out.addPage([w, h]).drawImage(emb, { x: 0, y: 0, width: w, height: h });
         } else {
-          const c0 = await renderSrc(src, q.maxPx, q.dpi); renderAnnotations(c0.getContext('2d'), c0.width, c0.height, it.ann);
+          const fine = ed.quality === 'original' && src.dpi > q.dpi; const c0 = await renderSrc(src, fine ? 3600 : q.maxPx, fine ? src.dpi : q.dpi); renderAnnotations(c0.getContext('2d'), c0.width, c0.height, it.ann);
           const c = rotateCanvas(c0, it.rot); const jpg = await out.embedJpg(await canvasToBytes(c, 'image/jpeg', q.jpeg));
           let vw = it.page.w; let vh = it.page.h; if (src.kind === 'image') { vw = Math.min(842, it.page.w * 0.75); vh = vw * (it.page.h / it.page.w); }
           if (it.rot % 180) [vw, vh] = [vh, vw];
@@ -3551,34 +3561,35 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       const date = new Date().toISOString().slice(0, 10);
       let name = sanitize(ed.outName) || (selectedOnly ? L(`แยกหน้า_${date}`, `extracted_${date}`) : L(`รวมเอกสาร_${date}`, `merged_${date}`));
       if (!/\.pdf$/i.test(name)) name += '.pdf';
-      ed.result = { name, bytes: await out.save(), pages: items.length };
+      ed.result = { name, bytes: await out.save(), pages: items.length, dpi: items.map((it) => (ed.quality === 'original' ? it.page.src.dpi || 0 : Math.min(q.dpi, it.page.src.dpi || 0))) };
       toast(L(`สร้างไฟล์ ${name} แล้ว`, `Created ${name}`), { ms: 3000 });
     } catch (err) { console.error(err); toast(L(`สร้าง PDF ไม่สำเร็จ: ${err.message || err}`, `Couldn't create the PDF: ${err.message || err}`), { ms: 5000 }); }
     finally { ed.busy = false; renderEside(); }
   }
-  async function openPdfBytes(bytes, name) {
+  async function openPdfBytes(bytes, name, dpi = []) { // dpi: how fine each scanned page is, so later steps do not shrink it
     const doc = await pdfjsLib.getDocument({ data: bytes.slice() }).promise;
     const f = { id: uid('f'), name, kind: 'pdf', mime: 'application/pdf', rawBytes: bytes, locked: false, doc, pages: [] };
-    for (let i = 1; i <= doc.numPages; i++) { const page = await doc.getPage(i); const vp1 = page.getViewport({ scale: 1 }); f.pages.push(mkPage(f, i - 1, vp1.width, vp1.height, { kind: 'pdf', doc, num: i, file: f })); }
+    for (let i = 1; i <= doc.numPages; i++) { const page = await doc.getPage(i); const vp1 = page.getViewport({ scale: 1 }); f.pages.push(mkPage(f, i - 1, vp1.width, vp1.height, { kind: 'pdf', doc, num: i, file: f, dpi: dpi[i - 1] || 0 })); }
     return f;
   }
+  function edKeepFine(pages) { if (!ed.picked && pages.some((p) => p.src.dpi > 184)) ed.quality = 'original'; } // do not shrink a sharp scan unless the user chose to
   async function edImportFromCertify() {
     try {
       if (st.generated) {
         let n = 0; const files = [];
-        for (const o of st.generated.outputs) files.push(await openPdfBytes(new Uint8Array(o.bytes), o.name));
-        edPush(); files.forEach((f) => f.pages.forEach((p, i) => { ed.items.push(edItem(p, f.name, i + 1)); n++; }));
+        for (const o of st.generated.outputs) files.push(await openPdfBytes(new Uint8Array(o.bytes), o.name, o.dpi));
+        edKeepFine(files.flatMap((f) => f.pages)); edPush(); files.forEach((f) => f.pages.forEach((p, i) => { ed.items.push(edItem(p, f.name, i + 1)); n++; }));
         renderBoard(); toast(L(`ดึง ${n} หน้าที่ประทับตราแล้ว`, `Imported ${n} stamped pages`)); return;
       }
       const pages = allPages().filter((p) => !p.excluded); if (!pages.length) { toast(L('หน้ารับรองสำเนายังไม่มีเอกสาร', 'Certify has no documents yet')); return; }
-      edPush(); pages.forEach((p) => ed.items.push(edItem(p, fileOf(p).name, p.idx + 1)));
+      edKeepFine(pages); edPush(); pages.forEach((p) => ed.items.push(edItem(p, fileOf(p).name, p.idx + 1)));
       renderBoard(); toast(L(`ดึง ${pages.length} หน้า (ยังไม่ประทับตรา)`, `Imported ${pages.length} pages (not stamped yet)`));
     } catch (err) { console.error(err); toast(L('ดึงเอกสารไม่สำเร็จ', 'Import failed')); }
   }
   async function edSendToCertify() {
     if (!ed.result) await edBuild(false); if (!ed.result) return;
     try {
-      const f = await openPdfBytes(new Uint8Array(ed.result.bytes), ed.result.name);
+      const f = await openPdfBytes(new Uint8Array(ed.result.bytes), ed.result.name, ed.result.dpi);
       st.files.push(f); st.activeId = f.pages[0].id; invalidateOutputs(); location.hash = '#certify'; renderCertifyAll();
       toast(L(`ส่ง ${f.pages.length} หน้าไปหน้ารับรองสำเนาแล้ว`, `Sent ${f.pages.length} pages to Certify`));
     } catch (err) { console.error(err); toast(L('ส่งไฟล์ไม่สำเร็จ', 'Could not send the file')); }
@@ -4083,7 +4094,25 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       }
       return { px: out, paper: map.paper };
     }
-    return { detect, refine, aspect, fitRatio, warp, enhance };
+    // ---- how crisp the print is: typical width of printed edges in pixels (about 2 = crisp, 5 and up = blurred or shaken); null = too little print to tell ----
+    function edgeWidth(px, w, h, t) { // the picture is a sheet of t × t samples
+      const Y = new Float32Array(w * h); for (let i = 0, o = 0; i < Y.length; i++, o += 4) Y[i] = 0.299 * px[o] + 0.587 * px[o + 1] + 0.114 * px[o + 2];
+      const along = (sx, sy) => { // walk across the samples and note every pen stroke (a step to dark and back, so shadow edges do not count): its height and its width
+        const A = []; const B = []; const line = new Float32Array(t);
+        for (let ty = 0; ty + t <= h; ty += t) for (let tx = 0; tx + t <= w; tx += t) for (let k = 1; k < t; k += 2) {
+          const o = sx === 1 ? (ty + k) * w + tx : ty * w + tx + k; const s = sx === 1 ? 1 : w;
+          for (let i = 0; i < t; i++) line[i] = (Y[o + (i ? i - 1 : 0) * s] + 2 * Y[o + i * s] + Y[o + (i < t - 1 ? i + 1 : i) * s]) / 4;
+          let lo = 0; let hi = 0; let dir = 0; let from = 0; let H0 = 0; let W0 = 0; const end = (a, b) => { const H = Math.abs(line[b] - line[a]); let m = 0; for (let i = a; i < b; i++) m = Math.max(m, Math.abs(line[i + 1] - line[i])); const W = H / m; const low = Math.min(H, H0); if (low >= 16 && low >= Math.max(H, H0) * 0.5) { A.push(low); B.push(Math.max(W, W0)); } H0 = H; W0 = W; };
+          for (let i = 1; i < t; i++) { // turning points, ignoring small wobbles from noise
+            if (line[i] > line[hi]) hi = i; if (line[i] < line[lo]) lo = i;
+            if (dir >= 0 && line[hi] - line[i] > 6) { if (dir) end(from, hi); from = hi; dir = -1; lo = i; } else if (dir <= 0 && line[i] - line[lo] > 6) { if (dir) end(from, lo); from = lo; dir = 1; hi = i; }
+          }
+        }
+        if (A.length < 60) return null; const top = Float32Array.from(A).sort()[Math.floor(A.length * 0.9)]; const use = B.filter((_, i) => A[i] >= top * 0.5).sort((a, b) => a - b); return use.length < 45 ? null : use[use.length >> 1];
+      };
+      const a = along(1, 0); const b = along(0, 1); return a === null || b === null ? a || b : Math.max(a, b);
+    }
+    return { detect, refine, aspect, fitRatio, warp, enhance, edgeWidth };
   }
   // end scanCore
   // Small command layer around scanCore, used by the worker and by the no-worker fallback. Keeps the photo being edited, so dragging a corner does not resend it.
@@ -4093,6 +4122,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       hold: (a) => { held = a; return { r: true }; },
       detect: (a) => ({ r: core.detect(a.px, a.w, a.h, true) }),
       find: (a) => { const d = core.detect(a.px, a.w, a.h, false); const quad = d.quad ? core.refine(a.px2, a.w2, a.h2, d.quad) : null; return { r: { quad, conf: d.conf, lines: d.lines, ratio: quad ? core.fitRatio(quad, a.w2, a.h2) : 0 } }; },
+      edge: (a) => ({ r: core.edgeWidth(a.px, a.w, a.h, a.t) }),
       make: (a) => {
         const s = a.px ? a : held; if (!s) return { r: null }; const ratio = core.fitRatio(a.quad, s.w, s.h); const L = (i, j) => Math.hypot((a.quad[i][0] - a.quad[j][0]) * s.w, (a.quad[i][1] - a.quad[j][1]) * s.h);
         const long = Math.max(60, Math.min(a.max, Math.round(Math.max(L(0, 1), L(3, 2), L(0, 3), L(1, 2)) * 1.15))); const W = Math.max(24, Math.round(ratio >= 1 ? long : long * ratio)); const H = Math.max(24, Math.round(ratio >= 1 ? long / ratio : long));
@@ -4140,17 +4170,37 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 
   // ---- pages ----
   async function scanAdd(src) {
-    const full = scShrink(src, 3400); const mid = scShrink(full, 1400); const low = scShrink(mid, 400);
+    const full = scShrink(src, 4096); const mid = scShrink(full, 1400); const low = scShrink(mid, 400);
     const a = { px: scPixels(low), w: low.width, h: low.height, px2: scPixels(mid), w2: mid.width, h2: mid.height };
     const f = await scCall('find', a, [a.px.buffer, a.px2.buffer]); const seen = f.quad && f.conf >= 0.3; const cut = seen && cutOff(f.quad);
     const card = seen && (Math.abs(f.ratio / 1.586 - 1) < 0.07 || Math.abs(f.ratio * 1.586 - 1) < 0.02); // the shape of an ID or bank card: keep its colours
+    const edge = await scEdge(full, seen ? f.quad : FULL_QUAD());
     const p = { id: uid('sc'), blob: new Promise((res, rej) => full.toBlob((b) => { full.width = 0; if (b) res(b); else rej(new Error('photo')); }, 'image/jpeg', 0.93)), // a promise: browsers delay this while live video is running, and nothing on screen needs it yet
-      w: full.width, h: full.height, rot: 0, quad: seen ? f.quad : FULL_QUAD(), auto: seen ? f.quad : null, unsure: !seen || cut || f.conf < 0.55, cut, lines: f.lines || [], look: { ...(scan.look || scLook(card ? 'photo' : 'clean')) }, thumb: null };
+      w: full.width, h: full.height, rot: 0, quad: seen ? f.quad : FULL_QUAD(), auto: seen ? f.quad : null, unsure: !seen || cut || f.conf < 0.55, cut, edge, okSoft: false, kind: card ? 'card' : seen && Math.abs(Math.max(f.ratio, 1 / f.ratio) / 1.4142 - 1) < 0.03 ? 'a4' : '', lines: f.lines || [], look: { ...(scan.look || scLook(card ? 'photo' : 'clean')) }, thumb: null };
     p.mid = mid; p.blob.catch(() => {}).finally(() => { p.mid = null; }); low.width = 0; // the screen uses the smaller copy until the photo is saved
     const at = scan.replace ? scan.pages.findIndex((x) => x.id === scan.replace) : -1; scan.replace = null;
     if (at >= 0) scan.pages.splice(at, 1, p); else scan.pages.push(p);
     scan.cur = at >= 0 ? at : scan.pages.length - 1; scan.pv = { id: p.id, c: mid }; scan.heldId = null; scDirty();
     await scRefresh(); return p;
+  }
+  async function scEdge(full, quad) { // crispness of the print, measured on 16 small samples of the full photo
+    try {
+      const T = 224; if (Math.min(full.width, full.height) < T * 2) return null; const c = mkCanvas(T * 4, T * 4); const x = c.getContext('2d', { willReadFrequently: true }); const at = [0.14, 0.38, 0.62, 0.86];
+      at.forEach((v, r) => at.forEach((u, k) => { const P = [0, 1].map((z) => (quad[0][z] * (1 - u) + quad[1][z] * u) * (1 - v) + (quad[3][z] * (1 - u) + quad[2][z] * u) * v); const X = clamp(Math.round(P[0] * full.width - T / 2), 0, full.width - T); const Y = clamp(Math.round(P[1] * full.height - T / 2), 0, full.height - T); x.drawImage(full, X, Y, T, T, k * T, r * T, T, T); }));
+      const px = scPixels(c); return await scCall('edge', { px, w: T * 4, h: T * 4, t: T }, [px.buffer]);
+    } catch (e) { console.warn('Scan sharpness:', e); return null; }
+  }
+  function scDpi(p) { const L = (a, b) => Math.hypot((p.quad[a][0] - p.quad[b][0]) * p.w, (p.quad[a][1] - p.quad[b][1]) * p.h); return Math.max(L(0, 1) + L(3, 2), L(0, 3) + L(1, 2)) / 2 / (p.kind === 'card' ? 3.37 : 11.69); } // photo dots per inch of real paper; unknown sizes count as A4
+  function scFault(p) { // 'blur' = out of focus or shaken, 'low' = too few dots, '' = fine. Below about 130 dots per inch small print gets hard to read.
+    const d = scDpi(p); if (p.edge > 3.2 && d / (p.edge / 2.6) < 130) return 'blur'; return d < (p.kind ? 140 : 100) ? 'low' : '';
+  }
+  const scSoft = (p) => (p.okSoft ? '' : scFault(p)); // quiet once the user has said the picture is good enough
+  const scSoftText = (k) => (k === 'blur' ? L('ภาพเบลอ ตัวหนังสืออาจอ่านยาก', 'Blurred: print may be hard to read') : L('ภาพละเอียดน้อย ตัวหนังสือเล็กอาจไม่ชัด', 'Low detail: small print may be unclear'));
+  const scDpiText = (p) => (p && p.kind && scFault(p) !== 'blur' ? ` · ${L('ราว', 'about')} ${Math.min(300, Math.round(scDpi(p) / 10) * 10)} DPI` : '');
+  function scSoftToast(p) { // right after the shot, while the paper is still there
+    const k = scSoft(p); if (!k) return; const again = () => { if (scan.open && scan.pages.includes(p)) { scan.replace = p.id; if (scan.step === 'camera') scRender(); else scanStep('camera'); } };
+    if (k === 'blur') toast(L('ภาพเบลอ ถือให้นิ่งแล้วถ่ายใหม่จะอ่านชัดกว่า', 'Blurred photo. Hold still and retake it.'), { ms: 5500, action: L('ถ่ายใหม่', 'Retake'), onAction: again });
+    else if (handheld() && !scan.told) { scan.told = true; toast(L('ภาพละเอียดน้อย เข้าใกล้อีกนิด หรือถ่ายด้วยแอปกล้องของเครื่อง', 'Low detail. Move closer, or use the phone’s camera app.'), { ms: 7000, action: L('เปิดแอปกล้อง', 'Camera app'), onAction: () => { if (!scan.open) return; again(); $('#camInput').click(); } }); }
   }
   async function scPreview(p) {
     if (scan.pv && scan.pv.id === p.id) return scan.pv.c;
@@ -4158,7 +4208,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   let scJob = null; let scAgain = false;
   function scRefresh() { // only the newest state is worth drawing
-    if (scJob) { scAgain = true; return scJob; }
+    scSharpN++; if (scJob) { scAgain = true; return scJob; }
     scJob = (async () => {
       do {
         scAgain = false; const p = scPage(); if (!p) break;
@@ -4169,7 +4219,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           if (scPage() === p) { scan.out = c; scLayoutOut(); } scThumb(p);
         } catch (err) { console.warn('Scan preview:', err); if (String(err.message) === 'worker') scAgain = true; else scan.heldId = null; }
       } while (scAgain);
-    })().finally(() => { scJob = null; });
+    })().finally(() => { scJob = null; scSharpen(); });
     return scJob;
   }
   const scChanged = () => { scDirty(); scRefresh(); };
@@ -4196,17 +4246,17 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     if (scan.stream || scan.starting) return; if (!navigator.mediaDevices?.getUserMedia) { camPanel('none'); return; }
     scan.starting = true; $('#scNoCam').hidden = true; $('#scan').dataset.cam = 'live'; $('#btnShutter').disabled = true; scTip(L('กำลังเปิดกล้อง…', 'Opening the camera…'));
     try {
-      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, ...CAM_SIZE() } }); // 4:3 like the photo itself, so what fits the screen fits the picture
       if (!scan.open || scan.step !== 'camera') { s.getTracks().forEach((t) => t.stop()); return; }
       scan.stream = s; const v = $('#scVideo'); v.srcObject = s; await v.play().catch(() => {}); const tr = s.getVideoTracks()[0];
       tr.addEventListener('ended', () => { if (scan.stream === s) { camStop(); if (scan.open && scan.step === 'camera' && !document.hidden) camStart(); } });
       let caps = {}; try { caps = tr.getCapabilities ? tr.getCapabilities() : {}; } catch (e) { /* not supported */ } $('#btnTorch').hidden = !caps.torch; $('#btnTorch').setAttribute('aria-pressed', 'false');
-      $('#btnShutter').disabled = false; scan.live = null; scan.misses = 0; scTip(L('จัดกระดาษให้อยู่ในกรอบ', 'Fit the page in the frame')); camLoop();
+      $('#btnShutter').disabled = false; scan.live = null; scan.misses = 0; scan.still = camStill(tr); scTip(L('จัดกระดาษให้อยู่ในกรอบ', 'Fit the page in the frame')); camLoop();
     } catch (err) { console.warn('Camera:', err); if (scan.open && scan.step === 'camera') camPanel(err && err.name); }
     finally { scan.starting = false; }
   }
   function camStop() {
-    clearTimeout(scan.timer); if (scan.stream) { const s = scan.stream; scan.stream = null; s.getTracks().forEach((t) => t.stop()); } const v = $('#scVideo'); if (v.srcObject) v.srcObject = null;
+    clearTimeout(scan.timer); if (scan.stream) { const s = scan.stream; scan.stream = null; scan.still = null; s.getTracks().forEach((t) => t.stop()); } const v = $('#scVideo'); if (v.srcObject) v.srcObject = null;
     $('#btnShutter').disabled = true; $('#btnTorch').hidden = true; scan.live = null; const c = $('#scLive'); c.width = 1; c.height = 1;
   }
   function camLoop() { // look for the paper several times a second and outline it on the live picture
@@ -4218,7 +4268,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
         if (!scan.stream) return; const good = d.quad && d.conf >= 0.5;
         if (good) { const o = scan.live; const near = o && Math.max(...o.map((p, i) => Math.hypot(p[0] - d.quad[i][0], p[1] - d.quad[i][1]))) < 0.09; scan.live = near ? o.map((p, i) => [(p[0] + d.quad[i][0]) / 2, (p[1] + d.quad[i][1]) / 2]) : d.quad; scan.misses = 0; } else if (++scan.misses > 3) scan.live = null;
         const q = scan.live; const area = q ? Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2 : 0;
-        const cut = q && cutOff(q); if (!scan.shooting) scTip(q ? (cut ? L('กระดาษล้นจอ ถอยออกให้เห็นครบทุกมุม', 'Move back until all four corners show') : area < 0.2 ? L('ขยับเข้าใกล้อีกนิด', 'Move a little closer') : L('พบขอบกระดาษแล้ว กดถ่ายได้เลย', 'Found the page. Take the photo.')) : L('ให้เห็นกระดาษครบทุกมุม บนพื้นที่สีต่างจากกระดาษ', 'Show all four corners, on a surface of a different colour'), !!q && !cut && area >= 0.2);
+        const span = q ? Math.max(...[0, 1].map((z) => Math.max(...q.map((p) => p[z])) - Math.min(...q.map((p) => p[z])))) : 0; const near = area >= 0.2 && span >= 0.6; const cut = q && cutOff(q); if (!scan.shooting) scTip(q ? (cut ? L('กระดาษล้นจอ ถอยออกให้เห็นครบทุกมุม', 'Move back until all four corners show') : !near ? L('ขยับเข้าใกล้อีกนิด ตัวหนังสือจะคมขึ้น', 'Move a little closer for sharper print') : L('พบขอบกระดาษแล้ว กดถ่ายได้เลย', 'Found the page. Take the photo.')) : L('ให้เห็นกระดาษครบทุกมุม บนพื้นที่สีต่างจากกระดาษ', 'Show all four corners, on a surface of a different colour'), !!q && !cut && near);
         drawLive();
       }).catch(() => {}).finally(() => { scan.liveBusy = false; });
     }
@@ -4229,19 +4279,29 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const x = c.getContext('2d'); x.clearRect(0, 0, W, H); if (!scan.live || !v.videoWidth) return; const k = Math.min(W / v.videoWidth, H / v.videoHeight); const ox = (W - v.videoWidth * k) / 2; const oy = (H - v.videoHeight * k) / 2;
     x.beginPath(); scan.live.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](ox + p[0] * v.videoWidth * k, oy + p[1] * v.videoHeight * k)); x.closePath(); x.fillStyle = 'rgba(56, 196, 142, .2)'; x.fill(); x.lineWidth = 3 * d; x.lineJoin = 'round'; x.strokeStyle = '#38c48e'; x.stroke();
   }
-  async function camFrame() {
-    const v = $('#scVideo'); const w = v.videoWidth; const h = v.videoHeight; const tr = scan.stream.getVideoTracks()[0];
-    if (Math.max(w, h) < 2500 && window.ImageCapture) { // low-resolution video: ask the camera for a real photo
-      try { const b = await Promise.race([new ImageCapture(tr).takePhoto(), sleep(5000).then(() => { throw new Error('timeout'); })]); const im = await scDecode(b); if (Math.max(im.naturalWidth, im.naturalHeight) > Math.max(w, h)) return im; } catch (e) { console.warn('takePhoto:', e && e.message); }
-    }
-    const c = mkCanvas(w, h); c.getContext('2d').drawImage(v, 0, 0); return c;
+  const canStill = () => !!(window.ImageCapture && window.ImageCapture.prototype && window.ImageCapture.prototype.takePhoto);
+  const CAM_SIZE = () => (canStill() ? { width: { ideal: 3264 }, height: { ideal: 2448 } } : { width: { ideal: 4032 }, height: { ideal: 3024 } }); // no real photos here: ask for the finest live picture instead
+  function camStill(tr) { // get ready to take real photos at the camera's largest size (up to 4096 px); null = not possible
+    if (!canStill()) return null; let ic; try { ic = new ImageCapture(tr); } catch (e) { return null; }
+    const size = Promise.race([Promise.resolve().then(() => ic.getPhotoCapabilities()), sleep(1500).then(() => null)]).then((k) => { const W = k && k.imageWidth && k.imageWidth.max; const H = k && k.imageHeight && k.imageHeight.max; if (!W || !H) return null; const f = Math.min(1, 4096 / Math.max(W, H)); return { imageWidth: Math.round(W * f), imageHeight: Math.round(H * f) }; }).catch(() => null);
+    return { async take() { const o = await size; if (o) { try { return await ic.takePhoto(o); } catch (e) { console.warn('takePhoto size:', e && e.message); } } return ic.takePhoto(); } };
+  }
+  async function camFrame() { // a real photo is sharper than a picture taken from live video; the video picture is the fallback
+    const v = $('#scVideo'); const w = v.videoWidth; const h = v.videoHeight; const tr = scan.stream.getVideoTracks()[0]; const c = mkCanvas(w, h); c.getContext('2d').drawImage(v, 0, 0); if (!scan.still) return c;
+    try {
+      const im = await scDecode(await Promise.race([scan.still.take(), sleep(4500).then(() => { throw new Error('timeout'); })]));
+      if (Math.max(im.naturalWidth, im.naturalHeight) >= Math.max(w, h) * 0.9) { c.width = 0; if ($('#btnTorch').getAttribute('aria-pressed') === 'true') tr.applyConstraints({ advanced: [{ torch: true }] }).catch(() => {}); return im; }
+      scan.still = null; // this camera's photos are smaller than its video
+    } catch (e) { console.warn('takePhoto:', e && e.message); scan.still = null; } // do not make the user wait again
+    return c;
   }
   async function camShoot() {
     if (scan.shooting || !scan.stream) return; scan.shooting = true; $('#btnShutter').disabled = true; const again = !!scan.replace;
-    const f = $('#scFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); navigator.vibrate?.(18); scTip(L('กำลังตัดขอบและลบเงา…', 'Cropping and removing shadows…'));
+    scTip(L('ถือนิ่งๆ กำลังถ่าย…', 'Hold still, taking the photo…'));
     try {
-      const p = await scanAdd(await camFrame()); if (!scan.open) return; if (again) { scan.tab = 'crop'; scanStep('review'); return; }
-      scRender(); if (p.unsure) toast(p.cut ? L('กระดาษล้นขอบภาพ ลองถอยออกแล้วถ่ายใหม่', 'Part of the page is outside the photo. Step back and retake it.') : L('หน้านี้หาขอบได้ไม่ชัด กด “ถัดไป” เพื่อปรับมุมเอง', 'The edges are unclear on this page. Tap Next to adjust.'), { ms: 4500, action: L('ถ่ายใหม่', 'Retake'), onAction: () => { if (scan.open && scan.pages.includes(p)) { scan.replace = p.id; if (scan.step === 'camera') scRender(); else scanStep('camera'); } } });
+      const pic = await camFrame(); if (!scan.open) return; const f = $('#scFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); navigator.vibrate?.(18); scTip(L('กำลังตัดขอบและลบเงา…', 'Cropping and removing shadows…')); // the flash means: done, you may move
+      const p = await scanAdd(pic); if (!scan.open) return; if (again) { scan.tab = 'crop'; scanStep('review'); return; }
+      scRender(); if (p.unsure) toast(p.cut ? L('กระดาษล้นขอบภาพ ลองถอยออกแล้วถ่ายใหม่', 'Part of the page is outside the photo. Step back and retake it.') : L('หน้านี้หาขอบได้ไม่ชัด กด “ถัดไป” เพื่อปรับมุมเอง', 'The edges are unclear on this page. Tap Next to adjust.'), { ms: 4500, action: L('ถ่ายใหม่', 'Retake'), onAction: () => { if (scan.open && scan.pages.includes(p)) { scan.replace = p.id; if (scan.step === 'camera') scRender(); else scanStep('camera'); } } }); else scSoftToast(p);
     } catch (err) { console.error(err); toast(L('ถ่ายภาพไม่สำเร็จ ลองอีกครั้ง', 'That photo didn’t work. Try again.')); }
     finally { scan.shooting = false; if (scan.stream) $('#btnShutter').disabled = false; }
   }
@@ -4264,26 +4324,41 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function scRender() {
     const n = scan.pages.length; const cam = scan.step === 'camera'; const p = scPage(); $('#scan').dataset.tab = scan.tab;
-    $('#scSub').textContent = cam ? (scan.replace ? L('ถ่ายหน้านี้ใหม่', 'Retaking this page') : n ? L(`ถ่ายแล้ว ${n} หน้า`, `${n} page(s) taken`) : L('ภาพอยู่ในเครื่องนี้เท่านั้น', 'Photos stay on this device')) : L(`หน้า ${scan.cur + 1} จาก ${n}`, `Page ${scan.cur + 1} of ${n}`);
+    $('#scSub').textContent = cam ? (scan.replace ? L('ถ่ายหน้านี้ใหม่', 'Retaking this page') : n ? L(`ถ่ายแล้ว ${n} หน้า`, `${n} page(s) taken`) : L('ภาพอยู่ในเครื่องนี้เท่านั้น', 'Photos stay on this device')) : L(`หน้า ${scan.cur + 1} จาก ${n}`, `Page ${scan.cur + 1} of ${n}`) + scDpiText(p);
     const nx = $('#btnScNext'); nx.disabled = !n; nx.querySelector('span').textContent = cam ? L('ถัดไป', 'Next') : L('ใช้งานต่อ', 'Use it');
     const last = $('#scLast'); const lp = scan.pages[n - 1]; last.hidden = !lp; if (lp) { last.querySelector('span').textContent = L(`ดู ${n} หน้า`, `See ${n} page(s)`); const c = last.querySelector('canvas'); if (lp.thumb) { c.width = lp.thumb.width; c.height = lp.thumb.height; c.getContext('2d').drawImage(lp.thumb, 0, 0); } }
     $('#scCrop').setAttribute('aria-label', L('ขอบกระดาษ ลากมุมหรือเส้นเพื่อปรับ หรือกด 1 ถึง 4 เลือกมุมแล้วใช้ปุ่มลูกศรเลื่อน', 'Paper edges. Drag a corner or side, or press 1 to 4 to choose a corner and use the arrow keys.')); $('#scOut').setAttribute('aria-label', L('ภาพหลังปรับแล้ว', 'Finished page')); $('#scStrip').setAttribute('aria-label', L('หน้าที่สแกน', 'Scanned pages'));
     $$('.sc-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === scan.tab))); if (cam || !p) return;
-    $('#scWarn').hidden = !p.unsure; $('#scWarn span').textContent = p.cut ? L('กระดาษล้นขอบภาพ ถ่ายใหม่ให้เห็นครบ หรือลากมุมเอง', 'The page runs out of the photo. Retake it or drag the corners.') : L('หาขอบได้ไม่ชัด ลากมุมให้ตรงขอบกระดาษ', 'The edges are not clear here. Drag the corners to fit.'); $('#btnLookAll').hidden = n < 2;
+    const soft = p.unsure ? '' : scSoft(p); $('#scWarn').hidden = !p.unsure && !soft; $('#scWarnDo').hidden = !soft; $('#scWarn span').textContent = soft ? scSoftText(soft) : p.cut ? L('กระดาษล้นขอบภาพ ถ่ายใหม่ให้เห็นครบ หรือลากมุมเอง', 'The page runs out of the photo. Retake it or drag the corners.') : L('หาขอบได้ไม่ชัด ลากมุมให้ตรงขอบกระดาษ', 'The edges are not clear here. Drag the corners to fit.'); $('#btnLookAll').hidden = n < 2;
     $('#scLooks').innerHTML = SC_LOOKS.map((k) => `<button class="chip" type="button" data-action="scan-look" data-id="${k.id}" aria-pressed="${k.id === p.look.f}">${L(k.th, k.en)}</button>`).join('');
     const k = SC_LOOKS.find((z) => z.id === p.look.f); $('#scLookHint').textContent = L(k.dth, k.den); $('#scShadowRow').hidden = p.look.f === 'none';
     $$('[data-sc-adj]').forEach((el) => { const v = p.look[el.dataset.scAdj]; el.value = v; setRangeFill(el); el.nextElementSibling.textContent = el.dataset.scAdj === 'shadow' ? `${v}%` : `${v > 0 ? '+' : ''}${v}`; });
-    $('#scStrip').innerHTML = `<div class="thumbs">${scan.pages.map((q, i) => `<button class="thumb${i === scan.cur ? ' active' : ''}" type="button" data-action="scan-go" data-id="${q.id}" aria-label="${L('หน้า', 'Page')} ${i + 1}"><canvas width="1" height="1"></canvas><span class="tn">${i + 1}</span>${q.unsure ? '<i class="td"></i>' : ''}</button>`).join('')}</div><button class="strip-add" type="button" data-action="scan-more" aria-label="${L('ถ่ายหน้าต่อไป', 'Add a page')}">${ic('plus')}</button>`;
+    $('#scStrip').innerHTML = `<div class="thumbs">${scan.pages.map((q, i) => `<button class="thumb${i === scan.cur ? ' active' : ''}" type="button" data-action="scan-go" data-id="${q.id}" aria-label="${L('หน้า', 'Page')} ${i + 1}"><canvas width="1" height="1"></canvas><span class="tn">${i + 1}</span>${q.unsure || scSoft(q) ? '<i class="td"></i>' : ''}</button>`).join('')}</div><button class="strip-add" type="button" data-action="scan-more" aria-label="${L('ถ่ายหน้าต่อไป', 'Add a page')}">${ic('plus')}</button>`;
     scan.pages.forEach(scThumb); $('#scStrip .thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
   function scThumb(p) { const b = $(`#scStrip .thumb[data-id="${p.id}"] canvas`); if (!b || !p.thumb) return; b.width = p.thumb.width; b.height = p.thumb.height; b.getContext('2d').drawImage(p.thumb, 0, 0); }
   async function scSelect(i) {
-    scan.cur = clamp(i, 0, Math.max(0, scan.pages.length - 1)); const p = scPage(); if (!p) return; scan.drag = null; scan.corner = 0; scan.out = null; $('#scOut').style.visibility = 'hidden'; if (!scan.pv || scan.pv.id !== p.id) $('#scCrop').width = 1; scRender();
+    scan.cur = clamp(i, 0, Math.max(0, scan.pages.length - 1)); const p = scPage(); if (!p) return; scan.drag = null; scan.corner = 0; scan.out = null; scZoom(false); $('#scOut').style.visibility = 'hidden'; if (!scan.pv || scan.pv.id !== p.id) $('#scCrop').width = 1; scRender();
     try { await scPreview(p); } catch (err) { console.warn(err); return; } if (scPage() !== p || scan.step !== 'review') return; drawCrop(); scRefresh();
   }
+  let scSharpT = 0; let scSharpN = 0;
+  function scSharpen() { // once things settle, redraw the finished page from the full photo so its print can be checked
+    clearTimeout(scSharpT); scSharpT = setTimeout(async () => {
+      const p = scPage(); const n = scSharpN; if (!p || !scan.open || scan.step !== 'review' || scan.busy || scan.drag || !scan.out || scan.out.sharp || !$('#scOutView').clientWidth) return;
+      try {
+        const c = scShrink(await scDecode(await p.blob), 3400); if (n !== scSharpN || scan.busy) { c.width = 0; return; }
+        const px = scPixels(c); const w = c.width; const h = c.height; c.width = 0; const r = await scCall('make', { px, w, h, quad: p.quad, max: 2600, look: { ...p.look } }, [px.buffer]);
+        if (!r || n !== scSharpN || scPage() !== p || !scan.open) return; const o = mkCanvas(r.W, r.H); o.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0); o.sharp = true; if (scan.out) scan.out.width = 0; scan.out = o; scLayoutOut();
+      } catch (err) { console.warn('Scan sharp view:', err); }
+    }, 260);
+  }
   function scLayoutOut() {
-    const v = $('#scOutView'); const c = $('#scOut'); if (!scan.out || !v.clientWidth) return; const k = Math.min((v.clientWidth - 28) / scan.out.width, (v.clientHeight - 28) / scan.out.height); const d = Math.min(window.devicePixelRatio || 1, 2); const w = Math.max(10, scan.out.width * k); const h = Math.max(10, scan.out.height * k);
+    const v = $('#scOutView'); const c = $('#scOut'); if (!scan.out || !v.clientWidth) return; const k = Math.min((v.clientWidth - 28) / scan.out.width, (v.clientHeight - 28) / scan.out.height) * (scan.zoom ? 2.6 : 1); const d = Math.min(window.devicePixelRatio || 1, 3); const w = Math.max(10, scan.out.width * k); const h = Math.max(10, scan.out.height * k);
     c.width = Math.round(Math.min(w * d, scan.out.width)); c.height = Math.round(c.width * h / w); c.style.width = `${w}px`; c.style.height = `${h}px`; c.style.visibility = ''; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(scan.out, 0, 0, c.width, c.height);
+  }
+  function scZoom(on, fx = 0.5, fy = 0.3) { // tap the finished page to look closely, tap again to go back
+    if (!!scan.zoom === on) return; scan.zoom = on; const b = $('#scOutBox'); b.classList.toggle('zoomed', on); $('#btnScZoom').setAttribute('aria-pressed', String(on)); scLayoutOut();
+    if (on) { const c = $('#scOut'); b.scrollLeft = c.offsetLeft + c.offsetWidth * fx - b.clientWidth / 2; b.scrollTop = c.offsetTop + c.offsetHeight * fy - b.clientHeight / 2; }
   }
   const scLayout = () => { if (!scan.open) return; if (scan.step === 'review') { drawCrop(); scLayoutOut(); } else drawLive(); };
 
@@ -4294,8 +4369,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function drawCrop() {
     const p = scPage(); const box = $('#scCropView'); const W = box.clientWidth; const H = box.clientHeight; if (!p || !W || !H || !scan.pv || scan.pv.id !== p.id) return; const img = scan.pv.c;
     const d = Math.min(window.devicePixelRatio || 1, 2); const c = $('#scCrop'); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.width = `${W}px`; c.style.height = `${H}px`; }
-    const sw = p.rot % 180 !== 0; const iw = sw ? img.height : img.width; const ih = sw ? img.width : img.height; const k = Math.min((W - 40) / iw, (H - 40) / ih); scan.view = { x: (W - iw * k) / 2, y: (H - ih * k) / 2, w: iw * k, h: ih * k, rot: p.rot, k };
-    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate((p.rot * Math.PI) / 180); x.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k); x.restore();
+    const sw = p.rot % 180 !== 0; const iw = sw ? img.height : img.width; const ih = sw ? img.width : img.height; const wn = $('#scWarn'); const top = wn.hidden ? 0 : Math.min(wn.offsetHeight + 4, H * 0.4); const k = Math.min((W - 40) / iw, (H - top - 40) / ih); scan.view = { x: (W - iw * k) / 2, y: top + (H - top - ih * k) / 2, w: iw * k, h: ih * k, rot: p.rot, k };
+    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.save(); x.translate(W / 2, top + (H - top) / 2); x.rotate((p.rot * Math.PI) / 180); x.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k); x.restore();
     const q = p.quad.map(cropXY); const path = () => { x.beginPath(); q.forEach((z, i) => x[i ? 'lineTo' : 'moveTo'](z[0], z[1])); x.closePath(); };
     path(); x.rect(scan.view.x, scan.view.y, scan.view.w, scan.view.h); x.fillStyle = 'rgba(8, 11, 18, .52)'; x.fill('evenodd');
     const snap = scan.drag && scan.drag.snap; const col = snap ? '#38c48e' : '#4f7dff'; path(); x.lineWidth = 2.5; x.lineJoin = 'round'; x.strokeStyle = col; x.stroke();
@@ -4338,11 +4413,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     });
     const live = rafThrottle(() => { if (!scan.drag) return; drawCrop(); if ($('#scOutView').clientWidth) scRefresh(); });
     c.addEventListener('pointermove', (e) => { const g = scan.drag; if (!g || e.pointerId !== g.id) return; const was = g.snap; const [x, y] = pt(e); cropMove(x, y); if (g.snap && !was) navigator.vibrate?.(8); live(); });
-    const up = (e) => { if (!scan.drag || e.pointerId !== scan.drag.id) return; scan.drag = null; const p = scPage(); if (p && p.unsure) { p.unsure = false; scRender(); } drawCrop(); scChanged(); };
+    const up = (e) => { if (!scan.drag || e.pointerId !== scan.drag.id) return; scan.drag = null; const p = scPage(); if (p) { p.unsure = false; scRender(); } drawCrop(); scChanged(); };
     c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('focus', drawCrop); c.addEventListener('blur', drawCrop);
     c.addEventListener('keydown', (e) => {
       const p = scPage(); if (!p || !scan.view) return; if (/^[1-4]$/.test(e.key)) { scan.corner = Number(e.key) - 1; drawCrop(); return; } const s = e.shiftKey ? 10 : 1; const m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (!m) return;
-      e.preventDefault(); const q = p.quad.map(cropXY); q[scan.corner] = [q[scan.corner][0] + m[0], q[scan.corner][1] + m[1]]; if (cropApply(q)) { p.unsure = false; $('#scWarn').hidden = true; drawCrop(); scChanged(); }
+      e.preventDefault(); const q = p.quad.map(cropXY); q[scan.corner] = [q[scan.corner][0] + m[0], q[scan.corner][1] + m[1]]; if (cropApply(q)) { p.unsure = false; scRender(); drawCrop(); scChanged(); }
     });
     $$('[data-sc-adj]').forEach((el) => el.addEventListener('input', () => { const p = scPage(); if (!p) return; const k = el.dataset.scAdj; const v = Number(el.value); p.look[k] = v; setRangeFill(el); el.nextElementSibling.textContent = k === 'shadow' ? `${v}%` : `${v > 0 ? '+' : ''}${v}`; scChanged(); }));
     $('#inScanName').addEventListener('input', (e) => { scan.name = e.target.value; }); $('#selScanPaper').addEventListener('change', (e) => { scan.paper = e.target.value; scDirty(); });
@@ -4351,6 +4426,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     document.addEventListener('visibilitychange', () => { // never leave the camera running behind another app
       if (document.hidden) { if (scan.stream) { camStop(); scan.resume = true; } } else if (scan.resume) { scan.resume = false; if (scan.open && scan.step === 'camera' && $('#scNoCam').hidden) camStart(); }
     });
+    $('#scOut').addEventListener('click', (e) => { const r = $('#scOut').getBoundingClientRect(); scZoom(!scan.zoom, (e.clientX - r.left) / r.width, (e.clientY - r.top) / r.height); });
     if (window.ResizeObserver) { const o = new ResizeObserver(rafThrottle(scLayout)); o.observe($('#scCropView')); o.observe($('#scOutView')); o.observe($('#scCam')); }
   }
   async function scanAct(act, id) {
@@ -4363,13 +4439,15 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'scan-webcam': camStart(); break;
       case 'scan-shoot': camShoot(); break;
       case 'scan-torch': { const tr = scan.stream && scan.stream.getVideoTracks()[0]; if (!tr) break; const on = $('#btnTorch').getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({ advanced: [{ torch: on }] }); $('#btnTorch').setAttribute('aria-pressed', String(on)); } catch (e) { toast(L('เปิดไฟฉายไม่ได้', 'The torch isn’t available')); } break; }
-      case 'scan-next': if (!scan.pages.length || scan.shooting) break; if (scan.step === 'camera') { scan.replace = null; scan.tab = 'crop'; const bad = scan.pages.findIndex((x) => x.unsure); scan.cur = bad >= 0 ? bad : 0; scanStep('review'); } else openScanModal(); break;
+      case 'scan-next': if (!scan.pages.length || scan.shooting) break; if (scan.step === 'camera') { scan.replace = null; scan.tab = 'crop'; const bad = scan.pages.findIndex((x) => x.unsure || scSoft(x)); scan.cur = bad >= 0 ? bad : 0; scanStep('review'); } else openScanModal(); break;
       case 'scan-more': scanStep('camera'); break;
       case 'scan-go': { const i = scan.pages.findIndex((x) => x.id === id); if (i >= 0) scSelect(i); break; }
-      case 'scan-tab': scan.tab = id; scRender(); requestAnimationFrame(scLayout); break;
+      case 'scan-tab': scan.tab = id; scRender(); requestAnimationFrame(() => { scLayout(); scSharpen(); }); break;
+      case 'scan-zoom': scZoom(!scan.zoom); break;
+      case 'scan-soft-ok': if (p) { p.okSoft = true; scRender(); drawCrop(); } break;
       case 'scan-auto': if (!p) break; if (!p.auto) { toast(L('หาขอบในภาพนี้ไม่พบ ลากมุมเองได้เลย', 'No clear edges in this photo. Drag the corners instead.')); break; } { let q = p.auto; for (let r = 0; r < p.rot; r += 90) q = [q[3], q[0], q[1], q[2]]; p.quad = q.map((z) => z.slice()); } drawCrop(); scChanged(); break;
       case 'scan-full': if (!p) break; { let q = FULL_QUAD(); for (let r = 0; r < p.rot; r += 90) q = [q[3], q[0], q[1], q[2]]; p.quad = q; } p.unsure = false; scRender(); drawCrop(); scChanged(); break;
-      case 'scan-rotate': if (!p) break; p.rot = (p.rot + 90) % 360; p.quad = [p.quad[3], p.quad[0], p.quad[1], p.quad[2]]; drawCrop(); scChanged(); break;
+      case 'scan-rotate': if (!p) break; p.rot = (p.rot + 90) % 360; scZoom(false); p.quad = [p.quad[3], p.quad[0], p.quad[1], p.quad[2]]; drawCrop(); scChanged(); break;
       case 'scan-retake': if (!p) break; scan.replace = p.id; scanStep('camera'); break;
       case 'scan-delete': { if (!p) break; const i = scan.cur; scan.pages.splice(i, 1); scDirty(); if (!scan.pages.length) scanStep('camera'); else scSelect(Math.min(i, scan.pages.length - 1)); toast(L(`ลบหน้า ${i + 1} แล้ว`, `Page ${i + 1} deleted`), { action: L('เลิกทำ', 'Undo'), ms: 5000, onAction: () => { scan.pages.splice(i, 0, p); scan.cur = i; scDirty(); if (scan.open) scanStep('review'); } }); break; }
       case 'scan-look': if (!p) break; p.look = { ...p.look, f: id }; scRender(); scChanged(); break;
@@ -4390,8 +4468,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   // ---- PDF ----
   const scanDefaultName = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${L('สแกน', 'scan')}_${d.getFullYear() + (lang === 'en' ? 0 : 543)}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; };
   function openScanModal() {
-    if (!scan.name) scan.name = scanDefaultName(); $('#inScanName').value = scan.name; $('#selScanPaper').value = scan.paper; const bad = scan.pages.filter((p) => p.unsure).length;
-    $('#scanModalSub').textContent = `${scan.pages.length} ${L('หน้า', 'page(s)')}${bad ? ` · ${L(`${bad} หน้ายังไม่ได้ตรวจขอบ`, `${bad} with unchecked edges`)}` : ''}`; scanDestinations(); $('#scanProg').hidden = true; openModal('#scanModal');
+    if (!scan.name) scan.name = scanDefaultName(); $('#inScanName').value = scan.name; $('#selScanPaper').value = scan.paper; const bad = scan.pages.filter((p) => p.unsure).length; const soft = scan.pages.filter((p) => scSoft(p)).length;
+    $('#scanModalSub').textContent = `${scan.pages.length} ${L('หน้า', 'page(s)')}${bad ? ` · ${L(`${bad} หน้ายังไม่ได้ตรวจขอบ`, `${bad} with unchecked edges`)}` : ''}${soft ? ` · ${L(`${soft} หน้าภาพไม่ค่อยชัด`, `${soft} not very sharp`)}` : ''}`; scanDestinations(); $('#scanProg').hidden = true; openModal('#scanModal');
     try { if (history.state && history.state.scan === 1) history.pushState({ scan: 2 }, ''); } catch (e) { /* file:// */ } // Back closes this sheet first, then the scanner
   }
   function scanDestinations(saved = null) {
@@ -4402,18 +4480,19 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   async function scanBuild() { // full-resolution pass over every page; kept until something changes
     let name = sanitize(scan.name).replace(/\.pdf$/i, ''); if (!name) name = scanDefaultName(); name += '.pdf'; const total = scan.pages.length; if (scan.built) return { ...scan.built, name };
-    const { PDFDocument } = PDFLib; const doc = await PDFDocument.create(); const rev = scan.rev; $('#scanProg').hidden = false; $('#scanBar').style.width = '0%';
+    const { PDFDocument } = PDFLib; const doc = await PDFDocument.create(); const rev = scan.rev; const dpi = []; $('#scanProg').hidden = false; $('#scanBar').style.width = '0%';
     for (const [i, p] of scan.pages.slice().entries()) {
       $('#scanProgText').textContent = L(`กำลังทำหน้า ${i + 1} จาก ${total}`, `Working on page ${i + 1} of ${total}`);
       const im = await scDecode(await p.blob); const c = mkCanvas(im.naturalWidth, im.naturalHeight); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); const px = scPixels(c); const w = c.width; const h = c.height; c.width = 0;
-      const r = await scCall('make', { px, w, h, quad: p.quad, max: 2339, look: { ...p.look } }, [px.buffer]); const o = mkCanvas(r.W, r.H); o.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0);
+      const r = await scCall('make', { px, w, h, quad: p.quad, max: p.kind === 'card' ? 2339 : 3508, look: { ...p.look } }, [px.buffer]); const o = mkCanvas(r.W, r.H); o.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0);
       const jpg = await doc.embedJpg(await canvasToBytes(o, 'image/jpeg', 0.85)); o.width = 0; const land = r.W > r.H; const A = land ? [841.89, 595.28] : [595.28, 841.89]; const same = Math.abs(r.W / r.H / (A[0] / A[1]) - 1) < 0.01;
+      let pt = Math.max(A[0], A[1]); // longest side on the page, in points
       if (same) doc.addPage(A).drawImage(jpg, { x: 0, y: 0, width: A[0], height: A[1] });
-      else if (scan.paper === 'a4') { const P = [595.28, 841.89]; const card = Math.abs(Math.max(r.W, r.H) / Math.min(r.W, r.H) / 1.5858 - 1) < 0.01; const k = card ? 340 / Math.max(r.W, r.H) : Math.min((P[0] - 56) / r.W, (P[1] - 56) / r.H); /* cards: about 12 cm wide, easy to read and still leaves room to sign */ doc.addPage(P).drawImage(jpg, { x: (P[0] - r.W * k) / 2, y: (P[1] - r.H * k) / 2, width: r.W * k, height: r.H * k }); }
-      else { const k = Math.min(A[0] / r.W, A[1] / r.H); doc.addPage([r.W * k, r.H * k]).drawImage(jpg, { x: 0, y: 0, width: r.W * k, height: r.H * k }); }
-      $('#scanBar').style.width = `${Math.round(((i + 1) / total) * 100)}%`; await sleep(4);
+      else if (scan.paper === 'a4') { const P = [595.28, 841.89]; const card = Math.abs(Math.max(r.W, r.H) / Math.min(r.W, r.H) / 1.5858 - 1) < 0.01; const k = card ? 340 / Math.max(r.W, r.H) : Math.min((P[0] - 56) / r.W, (P[1] - 56) / r.H); pt = Math.max(r.W, r.H) * k; /* cards: about 12 cm wide, easy to read and still leaves room to sign */ doc.addPage(P).drawImage(jpg, { x: (P[0] - r.W * k) / 2, y: (P[1] - r.H * k) / 2, width: r.W * k, height: r.H * k }); }
+      else { const k = Math.min(A[0] / r.W, A[1] / r.H); pt = Math.max(r.W, r.H) * k; doc.addPage([r.W * k, r.H * k]).drawImage(jpg, { x: 0, y: 0, width: r.W * k, height: r.H * k }); }
+      dpi.push(Math.min(300, Math.round(Math.max(r.W, r.H) / (pt / 72)))); $('#scanBar').style.width = `${Math.round(((i + 1) / total) * 100)}%`; await sleep(4);
     }
-    const built = { bytes: await doc.save(), pages: total }; if (rev === scan.rev) scan.built = built; $('#scanProg').hidden = true; return { ...built, name };
+    const built = { bytes: await doc.save(), pages: total, dpi }; if (rev === scan.rev) scan.built = built; $('#scanProg').hidden = true; return { ...built, name };
   }
   async function scanFinish(dest) {
     if (scan.busy || !scan.pages.length) return; if (dest === 'folder' && !(await folderReady())) { scanDestinations(); return; } // the browser asks for permission only right after a click
@@ -4424,8 +4503,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     if (!out || dest === 'folder' || isLocked || !$('#scanModal').classList.contains('open')) return; // closed meanwhile = cancelled
     if (dest === 'share') { openShare([out], 'TrueCopy_scan', L('เอกสารสแกน', 'Scanned document')); return; }
     try {
-      const f = await openPdfBytes(new Uint8Array(out.bytes), out.name); const kept = { pages: scan.pages, name: scan.name, built: scan.built, cur: scan.cur }; scanReset(); closeScan(true);
-      if (dest === 'edit-pdf') { edPush(); f.pages.forEach((p, i) => ed.items.push(edItem(p, f.name, i + 1))); location.hash = '#edit-pdf'; renderBoard(); }
+      const f = await openPdfBytes(new Uint8Array(out.bytes), out.name, out.dpi); const kept = { pages: scan.pages, name: scan.name, built: scan.built, cur: scan.cur }; scanReset(); closeScan(true);
+      if (dest === 'edit-pdf') { edKeepFine(f.pages); edPush(); f.pages.forEach((p, i) => ed.items.push(edItem(p, f.name, i + 1))); location.hash = '#edit-pdf'; renderBoard(); }
       else { st.files.push(f); st.activeId = f.pages[0].id; invalidateOutputs(); location.hash = '#certify'; renderCertifyAll(); }
       toast(L(`เพิ่ม ${f.name} แล้ว (${f.pages.length} หน้า)`, `Added ${f.name} (${f.pages.length} pages)`), { ms: 7000, action: L('กลับไปแก้สแกน', 'Back to scan'), onAction: () => {
         if (dest === 'edit-pdf') { ed.items = ed.items.filter((it) => !f.pages.includes(it.page)); ed.sel.clear(); ed.result = null; renderBoard(); } else { st.files = st.files.filter((x) => x !== f); if (!st.files.some((x) => x.pages.some((p) => p.id === st.activeId))) st.activeId = allPages()[0]?.id || null; invalidateOutputs(); renderCertifyAll(); }
@@ -4594,7 +4673,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     defaultTplId = null; activeTplId = null; S = { ...DEFAULTS }; stampCache.clear(); tintCache.clear();
     [KEYS.sigs, KEYS.tpls, KEYS.hist, KEYS.defTpl, KEYS.settings].forEach((k) => ls.del(k));
     if (wipeSecurity) { [KEYS.sec, KEYS.lockout].forEach((k) => ls.del(k)); sec = loadSecurityConfig(); }
-    ed.items = []; ed.sel.clear(); ed.undo = []; ed.result = null; scan.reopen = false; scanReset(); folderForget();
+    ed.items = []; ed.sel.clear(); ed.undo = []; ed.result = null; ed.quality = 'bank'; ed.picked = false; scan.reopen = false; scanReset(); folderForget();
     renderCertifyAll(); renderSigRow(); renderTplChips(); renderRecent(); renderNavCounts();
   }
   async function tryUnlockWithPin(pinInput) {
@@ -4898,7 +4977,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'ed-clear-sel': ed.sel.clear(); renderSelection(); break;
       case 'ed-open-export': openModal('#edExportModal'); renderEside(); break;
       case 'ed-close-export': closeModal('#edExportModal'); renderEside(); break;
-      case 'ed-q': ed.quality = id; ed.result = null; renderEside(); break;
+      case 'ed-q': ed.quality = id; ed.picked = true; ed.result = null; renderEside(); break;
       case 'ed-build-all': edBuild(false); break;
       case 'ed-build-sel': edBuild(true); break;
       case 'ed-download': if (ed.result) downloadOutput(ed.result); break;
