@@ -380,6 +380,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .app { display: flex; height: 100%; min-height: 0; position: relative; }
 .main { flex: 1; min-width: 0; min-height: 0; position: relative; }
 .view { position: absolute; inset: 0; display: none; min-height: 0; min-width: 0; }
+.app[data-view="home"] .view-home,
 .app[data-view="certify"] .view-certify,
 .app[data-view="edit-pdf"] .view-editor,
 .app[data-view="history"] .view-history,
@@ -397,6 +398,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .scrim { position: fixed; inset: 0; z-index: 55; background: var(--scrim); opacity: 0; pointer-events: none; transition: opacity .2s; }
 .app.nav-open .scrim { opacity: 1; pointer-events: auto; }
 .nav-brand { display: flex; align-items: center; gap: 10px; padding: 4px 4px 8px; }
+.nav-home { flex: 1; min-width: 0; display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none; border-radius: 12px; }
+.nav-home-label { display: none; }
+/* The three main jobs. Each keeps its own colour on the home page and in the menu. */
+.fn-certify { --fn: var(--accent); --fn-on: var(--accent-on); }
+.fn-scan { --fn: #0f766e; --fn-on: #ffffff; }
+.fn-edit { --fn: #c2410c; --fn-on: #ffffff; }
+:root[data-skin="graphite"] :is(.fn-scan, .fn-edit) { --fn: var(--accent); --fn-on: var(--accent-on); }
+.fn-tile { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--fn); color: var(--fn-on); }
 .mark {
   flex: none; width: 40px; height: 40px; border-radius: 9px; display: grid; place-items: center;
   border: 2px dashed var(--accent-2); color: var(--accent-fg); font-family: var(--font-stamp); font-weight: 700; font-size: 15px;
@@ -406,7 +415,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .nav-brand-text b { font-size: 17px; letter-spacing: -.01em; }
 .nav-brand-text small { font-size: 12.5px; color: var(--text-3); }
 .proto-pill { align-self: flex-start; margin: 0 4px 6px; }
-.nav-items, .nav-foot { display: flex; flex-direction: column; gap: 2px; }
+.nav-items, .nav-group, .nav-foot { display: flex; flex-direction: column; gap: 2px; }
 .nav-foot { margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line); }
 .nav-item {
   position: relative; display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 9px 12px;
@@ -418,6 +427,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .nav-label { font-weight: 600; font-size: 15px; }
 .nav-desc { font-size: 12.5px; color: var(--text-3); }
 .nav-count { flex: none; }
+.nav-group-label { padding: 10px 12px 4px; font-size: 12.5px; font-weight: 600; color: var(--text-3); }
+.nav-main { gap: 6px; }
+.nav-fn { min-height: 62px; background: var(--surface-2); background: color-mix(in srgb, var(--fn) 11%, transparent); color: var(--text); }
+.nav-fn:hover { background: var(--surface-2); background: color-mix(in srgb, var(--fn) 18%, transparent); }
+.nav-fn .nav-label { font-size: 16px; font-weight: 700; }
+.nav-fn .nav-desc { color: var(--text-2); }
+.nav-fn[aria-current="page"] { background: var(--surface-2); background: color-mix(in srgb, var(--fn) 22%, transparent); color: var(--text); box-shadow: inset 0 0 0 2px var(--fn); }
+.nav-fn .nav-count { background: var(--bg); border-color: var(--line-strong); color: var(--text); }
 .avatar { width: 28px; height: 28px; flex: none; border-radius: 50%; background: var(--accent); color: var(--accent-on); display: grid; place-items: center; font-weight: 700; font-size: 13px; }
 
 @media (min-width: 900px) and (min-height: 521px) {
@@ -426,13 +443,23 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     padding: 12px 8px; align-items: stretch; gap: 4px;
   }
   .scrim, .only-drawer { display: none !important; }
-  .nav-brand { flex-direction: column; padding: 4px 0 6px; }
-  .nav-brand-text, .nav-desc, .nav-close { display: none; }
+  .nav-brand { padding: 0 0 4px; }
+  .nav-brand-text, .nav-desc, .nav-close, .nav-group-label { display: none; }
   .proto-pill { align-self: center; margin: 0 0 6px; }
   .nav-item { flex-direction: column; justify-content: center; gap: 3px; padding: 9px 2px; min-height: 60px; text-align: center; }
   .nav-text { flex: none; align-items: center; }
   .nav-label { font-size: 12px; line-height: 1.2; }
   .nav-count { position: absolute; top: 4px; right: 8px; }
+  .nav-home { flex-direction: column; gap: 5px; padding: 6px 0; }
+  .nav-home:hover { background: var(--surface-2); }
+  .nav-home[aria-current="page"] { background: var(--accent-soft); color: var(--accent-fg); }
+  .nav-home-label { display: block; font-size: 12px; font-weight: 600; line-height: 1.2; }
+  .nav-main { gap: 5px; }
+  .nav-fn { min-height: 70px; gap: 5px; padding: 7px 0; }
+  .nav-fn .nav-label { font-size: 12px; white-space: nowrap; }
+  .nav-more { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--line); }
+  .nav-more .nav-item, .nav-foot .nav-item { min-height: 50px; padding: 5px 2px; }
+  .nav-more .nav-label, .nav-foot .nav-label { font-weight: 500; }
 }
 
 /* ---------- View headers ---------- */
@@ -457,6 +484,77 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 @media (max-width: 339.98px) {
   .vhead-title p { display: none; }
   .vhead-actions .btn .i { display: none; }
+}
+
+/* ---------- Home: the three main jobs ---------- */
+.home {
+  min-height: 100%; max-width: 1060px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px;
+  padding: 22px max(16px, env(safe-area-inset-right, 0px)) calc(env(safe-area-inset-bottom, 0px) + 24px) max(16px, env(safe-area-inset-left, 0px));
+}
+.home-lead h2 { font-size: 23px; font-weight: 700; line-height: 1.3; }
+.home-lead p { margin-top: 4px; font-size: 14.5px; color: var(--text-2); }
+.fn-grid { display: grid; grid-template-columns: minmax(0, 1fr); gap: 12px; }
+.fn-card {
+  display: flex; align-items: center; gap: 16px; width: 100%; min-height: clamp(104px, 17vh, 150px); padding: 16px; border-radius: 20px;
+  border: 1.5px solid var(--line-strong); border-color: color-mix(in srgb, var(--fn) 45%, transparent);
+  background: var(--surface); background: color-mix(in srgb, var(--fn) 12%, var(--surface));
+  color: var(--text); text-align: left; text-decoration: none; cursor: pointer; transition: background-color .15s, border-color .15s;
+}
+.fn-card:hover { border-color: var(--fn); background: var(--surface-2); background: color-mix(in srgb, var(--fn) 19%, var(--surface)); }
+.fn-card:active { transform: translateY(1px); }
+.fn-card .fn-tile { width: 60px; height: 60px; border-radius: 17px; }
+.fn-card .fn-tile .i { width: 31px; height: 31px; }
+.fn-text { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 3px; }
+.fn-text b { font-size: 20px; font-weight: 700; line-height: 1.3; }
+.fn-text small { font-size: 14px; line-height: 1.45; color: var(--text-2); }
+.fn-state { margin-top: 4px; padding: 1px 10px; border-radius: 999px; background: var(--surface); border: 1px solid var(--line-strong); font-size: 13px; font-weight: 600; color: var(--text); }
+.fn-go { flex: none; display: flex; align-items: center; justify-content: center; gap: 8px; width: 40px; height: 40px; border-radius: 50%; background: var(--fn); color: var(--fn-on); font-weight: 600; font-size: 15px; }
+.fn-go span { display: none; }
+.home-more { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 6px; }
+.home-more .btn { padding-left: 6px; padding-right: 6px; }
+@media (min-width: 680px) {
+  .home { justify-content: center; gap: 26px; padding-left: 28px; padding-right: 28px; }
+  .home-lead { text-align: center; }
+  .home-lead h2 { font-size: 28px; }
+  .fn-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+  .fn-card { flex-direction: column; align-items: flex-start; min-height: 292px; padding: 22px; border-radius: 22px; }
+  .fn-card .fn-tile { width: 68px; height: 68px; border-radius: 19px; }
+  .fn-card .fn-tile .i { width: 35px; height: 35px; }
+  .fn-text { gap: 6px; }
+  .fn-text b { font-size: 22px; }
+  .fn-text small { font-size: 15px; }
+  .fn-go { width: 100%; height: 46px; border-radius: 13px; }
+  .fn-go span { display: inline; }
+  .home-more { margin-top: 0; }
+}
+@media (min-width: 680px) and (max-height: 520.98px) {
+  .home { gap: 14px; padding-top: 14px; padding-bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); }
+  .home-lead h2 { font-size: 20px; }
+  .home-lead p { display: none; }
+  .fn-card { min-height: 0; padding: 14px; gap: 10px; }
+  .fn-card .fn-tile { width: 44px; height: 44px; border-radius: 13px; }
+  .fn-card .fn-tile .i { width: 24px; height: 24px; }
+  .fn-text b { font-size: 18px; }
+  .fn-text small { font-size: 13.5px; }
+  .fn-go { height: 40px; }
+}
+@media (max-width: 359.98px) {
+  .fn-card { gap: 12px; padding: 13px; }
+  .fn-card .fn-tile { width: 50px; height: 50px; border-radius: 14px; }
+  .fn-card .fn-tile .i { width: 27px; height: 27px; }
+  .fn-text b { font-size: 18px; }
+}
+/* low laptop screens: the whole menu still fits without scrolling */
+@media (min-width: 900px) and (min-height: 521px) and (max-height: 759.98px) {
+  .nav { padding-top: 8px; padding-bottom: 8px; gap: 2px; scrollbar-width: thin; }
+  .nav-home { gap: 2px; padding: 4px 0; }
+  .nav-home .mark { width: 34px; height: 34px; font-size: 13px; }
+  .nav-main { gap: 4px; }
+  .nav-fn { min-height: 58px; gap: 3px; padding: 5px 0; }
+  .nav-fn .fn-tile { width: 32px; height: 32px; border-radius: 10px; }
+  .nav-more .nav-item, .nav-foot .nav-item { min-height: 42px; padding: 3px 2px; gap: 1px; }
+  .nav-foot { padding-top: 6px; }
+  .nav-foot .avatar { width: 22px; height: 22px; font-size: 11.5px; }
 }
 
 /* ---------- Certify layout ---------- */
@@ -772,7 +870,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 }
 
 /* ---------- Simple pages (history, library, settings) ---------- */
-.view-history, .view-library, .view-prefs { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "page"; }
+.view-home, .view-history, .view-library, .view-prefs { grid-template-rows: auto minmax(0, 1fr); grid-template-columns: minmax(0, 1fr); grid-template-areas: "head" "page"; }
 .page { grid-area: page; min-height: 0; overflow-y: auto; }
 .page-inner { max-width: 780px; margin: 0 auto; display: flex; flex-direction: column; gap: 18px;
   padding: 18px max(16px, env(safe-area-inset-right, 0px)) calc(40px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px)); }
@@ -1045,7 +1143,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 :root[data-skin="glass"] :is(.vhead, .nav, .tooltabs, .toolpanel, .strip, .etool, .ebar, .eside, .modal-card, .an-top, .an-props, .an-dock, .an-text, .sc-shoot, .sc-tabs, .sc-tools) {
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
 }
-:root[data-skin="glass"] :is(.card, .set-card, .h-item, .tpl-card, .sig-tile, .file-row, .q-card, .share-t, .check-item, .out-row, .empty-card) {
+:root[data-skin="glass"] :is(.card, .set-card, .h-item, .tpl-card, .sig-tile, .file-row, .q-card, .share-t, .check-item, .out-row, .empty-card, .fn-card) {
   box-shadow: 0 1px 0 rgba(255, 255, 255, 0.35) inset, var(--shadow-1);
 }
 
@@ -1091,6 +1189,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7"/></symbol>
   <symbol id="i-left" viewBox="0 0 24 24"><path d="m15 6-6 6 6 6"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m4 11 8-7 8 7M6 9.5V20h12V9.5M10 20v-5.5h4V20"/></symbol>
   <symbol id="i-right" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
   <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></symbol>
   <symbol id="i-rotate" viewBox="0 0 24 24"><path d="M20 12a8 8 0 1 1-2.4-5.7"/><path d="M20 4v5h-5"/></symbol>
@@ -1137,23 +1236,33 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   <symbol id="i-backspace" viewBox="0 0 24 24"><path d="M21 5H9l-6 7 6 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1z"/><path d="m12.5 9.5 5 5M17.5 9.5l-5 5"/></symbol>
 </svg>
 
-<div id="app" class="app" data-view="certify">
+<div id="app" class="app" data-view="home">
 
   <!-- ===================== NAVIGATION (rail on wide screens, drawer on phones) ===================== -->
   <nav id="nav" class="nav" aria-label="เมนูหลัก" data-en-title="Main menu">
     <div class="nav-brand">
-      <span class="mark" aria-hidden="true">TC</span>
-      <span class="nav-brand-text"><b>TrueCopy</b><small data-en="Certified true copy">รับรองสำเนาถูกต้อง</small></span>
+      <a class="nav-home" href="#home" data-nav="home">
+        <span class="mark" aria-hidden="true">TC</span>
+        <span class="nav-brand-text"><b>TrueCopy</b><small data-en="Certified true copy">รับรองสำเนาถูกต้อง</small></span>
+        <span class="nav-home-label" data-en="Home">หน้าแรก</span>
+      </a>
       <button class="icon-btn nav-close only-drawer" type="button" data-action="close-nav" aria-label="ปิดเมนู" data-en-title="Close menu"><svg class="i"><use href="#i-x"/></svg></button>
     </div>
     
     <div class="nav-items">
-      <a class="nav-item" href="#certify" data-nav="certify"><svg class="i"><use href="#i-stamp"/></svg><span class="nav-text"><span class="nav-label" data-en="Certify">รับรองสำเนา</span><span class="nav-desc" data-en="Stamp and sign every page">ประทับตราและลายเซ็นทุกหน้า</span></span></a>
-      <button class="nav-item" type="button" data-action="scan-open"><svg class="i"><use href="#i-camera"/></svg><span class="nav-text"><span class="nav-label" data-en="Scan">สแกนเอกสาร</span><span class="nav-desc" data-en="Photo to clean PDF">ถ่ายรูปเป็น PDF ลบเงา ตัดขอบ</span></span></button>
-      <a class="nav-item" href="#edit-pdf" data-nav="edit-pdf"><svg class="i"><use href="#i-fileedit"/></svg><span class="nav-text"><span class="nav-label" data-en="Edit PDF">แก้ไข PDF</span><span class="nav-desc" data-en="Merge, reorder, draw, blur">รวม จัดเรียง วาด เบลอ</span></span><span class="badge nav-count tnum" id="navEdCount">0</span></a>
-      <a class="nav-item" href="#history" data-nav="history"><svg class="i"><use href="#i-history"/></svg><span class="nav-text"><span class="nav-label" data-en="History">ประวัติ</span><span class="nav-desc" data-en="What you certified, and when">เอกสารที่เคยรับรองแล้ว</span></span><span class="badge nav-count tnum" id="navHistCount">0</span></a>
-      <a class="nav-item" href="#library" data-nav="library"><svg class="i"><use href="#i-library"/></svg><span class="nav-text"><span class="nav-label" data-en="Library">คลัง</span><span class="nav-desc" data-en="Templates and signatures">เทมเพลตและลายเซ็น</span></span></a>
-      <a class="nav-item" href="#preferences" data-nav="preferences"><svg class="i"><use href="#i-sliders"/></svg><span class="nav-text"><span class="nav-label" data-en="Settings">ตั้งค่า</span><span class="nav-desc" data-en="Account, PIN, language, theme">บัญชี PIN ภาษา ธีม</span></span></a>
+      <a class="nav-item only-drawer" href="#home" data-nav="home"><svg class="i"><use href="#i-home"/></svg><span class="nav-text"><span class="nav-label" data-en="Home">หน้าแรก</span></span></a>
+      <div class="nav-group nav-main" role="group" aria-labelledby="navMainLabel">
+        <span class="nav-group-label" id="navMainLabel" data-en="Main tools">งานหลัก</span>
+        <a class="nav-item nav-fn fn-certify" href="#certify" data-nav="certify"><span class="fn-tile"><svg class="i"><use href="#i-stamp"/></svg></span><span class="nav-text"><span class="nav-label" data-en="Certify">รับรองสำเนา</span><span class="nav-desc" data-en="Stamp and sign every page">ประทับตราและลายเซ็นทุกหน้า</span></span></a>
+        <button class="nav-item nav-fn fn-scan" type="button" data-action="scan-open"><span class="fn-tile"><svg class="i"><use href="#i-camera"/></svg></span><span class="nav-text"><span class="nav-label" data-en="Scan">สแกนเอกสาร</span><span class="nav-desc" data-en="Photo to clean PDF">ถ่ายรูปเป็น PDF ลบเงา ตัดขอบ</span></span></button>
+        <a class="nav-item nav-fn fn-edit" href="#edit-pdf" data-nav="edit-pdf"><span class="fn-tile"><svg class="i"><use href="#i-fileedit"/></svg></span><span class="nav-text"><span class="nav-label" data-en="Edit PDF">แก้ไข PDF</span><span class="nav-desc" data-en="Merge, reorder, draw, blur">รวม จัดเรียง วาด เบลอ</span></span><span class="badge nav-count tnum" id="navEdCount">0</span></a>
+      </div>
+      <div class="nav-group nav-more" role="group" aria-labelledby="navMoreLabel">
+        <span class="nav-group-label" id="navMoreLabel" data-en="More">อื่นๆ</span>
+        <a class="nav-item" href="#history" data-nav="history"><svg class="i"><use href="#i-history"/></svg><span class="nav-text"><span class="nav-label" data-en="History">ประวัติ</span><span class="nav-desc" data-en="What you certified, and when">เอกสารที่เคยรับรองแล้ว</span></span><span class="badge nav-count tnum" id="navHistCount">0</span></a>
+        <a class="nav-item" href="#library" data-nav="library"><svg class="i"><use href="#i-library"/></svg><span class="nav-text"><span class="nav-label" data-en="Library">คลัง</span><span class="nav-desc" data-en="Templates and signatures">เทมเพลตและลายเซ็น</span></span></a>
+        <a class="nav-item" href="#preferences" data-nav="preferences"><svg class="i"><use href="#i-sliders"/></svg><span class="nav-text"><span class="nav-label" data-en="Settings">ตั้งค่า</span><span class="nav-desc" data-en="Account, PIN, language, theme">บัญชี PIN ภาษา ธีม</span></span></a>
+      </div>
     </div>
     <div class="nav-foot">
       <button class="nav-item" type="button" data-action="toggle-lang"><svg class="i"><use href="#i-globe"/></svg><span class="nav-text"><span class="nav-label" id="navLangLabel">English</span><span class="nav-desc" data-en="Switch interface language">สลับภาษาของแอป</span></span></button>
@@ -1165,6 +1274,44 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   <div class="scrim" data-action="close-nav"></div>
 
   <main class="main">
+
+    <!-- ===================== HOME (first page) ===================== -->
+    <section class="view view-home" id="viewHome" aria-label="หน้าแรก">
+      <header class="vhead only-drawer">
+        <button class="icon-btn" type="button" data-action="open-nav" aria-label="เมนู" data-en-title="Menu"><svg class="i"><use href="#i-menu"/></svg></button>
+        <div class="vhead-title"><h1>TrueCopy</h1></div>
+      </header>
+      <div class="page">
+        <div class="home">
+          <div class="home-lead">
+            <h2 data-en="What do you want to do?">เลือกงานที่ต้องการทำ</h2>
+            <p data-en="Your files are processed on this device only.">ไฟล์เอกสารประมวลผลในเครื่องนี้เท่านั้น</p>
+          </div>
+          <div class="fn-grid">
+            <a class="fn-card fn-certify" href="#certify" data-fn="certify">
+              <span class="fn-tile"><svg class="i"><use href="#i-stamp"/></svg></span>
+              <span class="fn-text"><b data-en="Certify a copy">รับรองสำเนา</b><small data-en="Add the certified-copy stamp and your signature, or only sign.">ใส่ตราสำเนาถูกต้องพร้อมลายเซ็น หรือลงชื่ออย่างเดียว</small><span class="fn-state tnum" hidden></span></span>
+              <span class="fn-go"><span></span><svg class="i"><use href="#i-right"/></svg></span>
+            </a>
+            <button class="fn-card fn-scan" type="button" data-action="scan-open" data-fn="scan">
+              <span class="fn-tile"><svg class="i"><use href="#i-camera"/></svg></span>
+              <span class="fn-text"><b data-en="Scan a document">สแกนเอกสาร</b><small data-en="Photograph paper, trim the edges, remove shadows and get a PDF.">ถ่ายรูปกระดาษ ตัดขอบ ลบเงา แล้วได้เป็น PDF</small><span class="fn-state tnum" hidden></span></span>
+              <span class="fn-go"><span></span><svg class="i"><use href="#i-right"/></svg></span>
+            </button>
+            <a class="fn-card fn-edit" href="#edit-pdf" data-fn="edit-pdf">
+              <span class="fn-tile"><svg class="i"><use href="#i-fileedit"/></svg></span>
+              <span class="fn-text"><b data-en="Edit a PDF">แก้ไข PDF</b><small data-en="Merge, reorder, rotate and split pages, draw, or blur details.">รวมไฟล์ จัดเรียง หมุน แยกหน้า วาด หรือเบลอข้อมูล</small><span class="fn-state tnum" hidden></span></span>
+              <span class="fn-go"><span></span><svg class="i"><use href="#i-right"/></svg></span>
+            </a>
+          </div>
+          <div class="home-more only-drawer">
+            <a class="btn btn-ghost" href="#history"><svg class="i i-sm"><use href="#i-history"/></svg><span data-en="History">ประวัติ</span></a>
+            <a class="btn btn-ghost" href="#library"><svg class="i i-sm"><use href="#i-library"/></svg><span data-en="Library">คลัง</span></a>
+            <a class="btn btn-ghost" href="#preferences"><svg class="i i-sm"><use href="#i-sliders"/></svg><span data-en="Settings">ตั้งค่า</span></a>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ===================== CERTIFY ===================== -->
     <section class="view view-certify" id="viewCertify" aria-label="รับรองสำเนา">
@@ -2373,7 +2520,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   const persistSoon = debounce(saveSettingsNow, 350);
 
   const st = {
-    view: 'certify', files: [], activeId: null, scope: 'all', overrides: {}, otherOverrides: {}, signPages: null, zoom: 1, handles: true, compare: false,
+    view: 'home', files: [], activeId: null, scope: 'all', overrides: {}, otherOverrides: {}, signPages: null, zoom: 1, handles: true, compare: false,
     panelH: 0, collapsed: false, disp: null, lastRatio: 0.42, generated: null, customFonts: [], busy: false
   };
   let sigs = [];
@@ -3240,7 +3387,12 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     }
     $('#histList').innerHTML = html;
   }
-  function renderNavCounts() { $('#navHistCount').textContent = String(historyList.length); $('#navEdCount').textContent = String(ed.items.length); }
+  function renderNavCounts() { [['#navHistCount', historyList.length], ['#navEdCount', ed.items.length]].forEach(([s, n]) => { $(s).textContent = String(n); $(s).hidden = !n; }); renderHome(); }
+  function renderHome() { // unfinished work shows on its card, so it can be picked up again
+    const go = { certify: L('เริ่มรับรอง', 'Start'), scan: L('เริ่มสแกน', 'Start scanning'), 'edit-pdf': L('เริ่มแก้ไข', 'Start editing') };
+    const left = { certify: st.files.reduce((n, f) => n + f.pages.length, 0), scan: scan.pages.length, 'edit-pdf': ed.items.length };
+    $$('.fn-card').forEach((c) => { const k = c.dataset.fn; const n = left[k]; const t = c.querySelector('.fn-state'); t.hidden = !n; t.textContent = n ? L(`ค้างอยู่ ${n} หน้า`, `${n} page(s) in progress`) : ''; c.querySelector('.fn-go span').textContent = n ? L('ทำต่อ', 'Continue') : go[k]; });
+  }
 
   // ======================================================================
   // 10. Library
@@ -4102,7 +4254,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     scanStep(scan.pages.length ? 'review' : 'camera');
   }
   function closeScan(quiet = false) {
-    if (!scan.open) return; scan.open = false; scan.replace = null; camStop(); closeModal('#scanModal'); $('#scan').classList.remove('open');
+    if (!scan.open) return; scan.open = false; scan.replace = null; camStop(); closeModal('#scanModal'); $('#scan').classList.remove('open'); renderHome();
     if (!quiet && scan.pages.length) toast(L(`เก็บภาพสแกน ${scan.pages.length} หน้าไว้ให้ กดสแกนเอกสารเพื่อทำต่อ`, `${scan.pages.length} scanned page(s) kept. Open the scanner to continue.`), { ms: 4000 });
   }
   function scanStep(step, webcam = false) {
@@ -4658,14 +4810,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   // ======================================================================
   // 16. Navigation + actions
   // ======================================================================
-  const VIEWS = ['certify', 'edit-pdf', 'history', 'library', 'preferences'];
-  function route() { const h = (location.hash || '').replace('#', ''); setView(VIEWS.includes(h) ? h : 'certify'); }
+  const VIEWS = ['home', 'certify', 'edit-pdf', 'history', 'library', 'preferences'];
+  function route() { const h = (location.hash || '').replace('#', ''); setView(VIEWS.includes(h) ? h : 'home'); }
   function setView(v) {
     st.view = v; $('#app').dataset.view = v; closeNav();
     $$('[data-nav]').forEach((a) => { if (a.dataset.nav === v) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
     if (isLocked) return;
     if (v === 'certify') { if (isStacked() && ui.panelRatio) applyPanelH(ui.panelRatio * viewH()); schedulePreview(); renderRecent(); }
-    if (v === 'edit-pdf') renderBoard(); if (v === 'history') renderHistory(); if (v === 'library') renderLibrary(); if (v === 'preferences') renderPrefs();
+    if (v === 'home') renderHome(); if (v === 'edit-pdf') renderBoard(); if (v === 'history') renderHistory(); if (v === 'library') renderLibrary(); if (v === 'preferences') renderPrefs();
   }
   const openNav = () => $('#app').classList.add('nav-open');
   const closeNav = () => $('#app').classList.remove('nav-open');
@@ -4823,7 +4975,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function rerenderLangDynamic() {
     if (isLocked) { renderLock(); return; }
     renderCertifyAll(); renderSigRow(); renderTplChips(); renderRecent(); renderFontCards();
-    if (st.view === 'edit-pdf') renderBoard(); else { renderEbar(); renderEdSummary(); }
+    renderHome(); if (st.view === 'edit-pdf') renderBoard(); else { renderEbar(); renderEdSummary(); }
     if (st.view === 'history') renderHistory(); if (st.view === 'library') renderLibrary(); if (st.view === 'preferences') renderPrefs();
     if ($('#exportModal').classList.contains('open')) { const s = $('#exportModal').dataset.step; if (s === 'check') showCheck(); else if (s === 'done') showDone(); }
     if ($('#annot').classList.contains('open')) loadAnnot();
@@ -4839,6 +4991,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   }
   function wire() {
     document.addEventListener('click', (e) => {
+      if (e.target.closest('#nav a')) closeNav(); // also when that page is already open
       const a = e.target.closest('[data-action]'); if (!a || a.tagName === 'A') return;
       if (isLocked && !a.closest('#lock') && !a.closest('.modal')) return;
       e.preventDefault(); onAction(a.dataset.action, a);
@@ -4906,7 +5059,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     });
     window.addEventListener('paste', (e) => {
       if (isLocked || e.target.matches('input, textarea')) return; const files = [...(e.clipboardData?.files || [])].filter((f) => /^image\/|pdf/.test(f.type)); if (!files.length) return;
-      e.preventDefault(); if (scan.open) scanAddFiles(files); else if (st.view === 'edit-pdf') edAddFiles(files); else addFilesToCertify(files);
+      e.preventDefault(); if (scan.open) scanAddFiles(files); else if (st.view === 'edit-pdf') edAddFiles(files); else { if (st.view === 'home') location.hash = '#certify'; addFilesToCertify(files); }
     });
     const onResize = debounce(() => {
       if (isStacked() && st.view === 'certify') applyPanelH(ui.panelRatio * viewH()); schedulePreview(); if (st.view === 'edit-pdf') renderEside();

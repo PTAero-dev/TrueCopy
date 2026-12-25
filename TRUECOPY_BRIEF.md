@@ -75,6 +75,7 @@
 | New in the redesign | Recently-used purpose/org chips, bank & purpose suggestions, 3×3 quick position grid, hold-eye-button to compare with original, page number on stamp (`หน้า 1/5`), pre-send check sheet, combine all outputs into one PDF, 3 file-name patterns, camera capture input, undo/redo for stamp settings, PIN keypad, "use this wording again" from history, share sheet (LINE / email / OneDrive / other apps / save), highlighter hold-to-snap (line / rectangle / circle / triangle), bundled TH SarabunPSK Italic | 7 |
 | Document scanner (`สแกนเอกสาร`, 2026-12-25) | Photograph pages with the camera (or pick photos), find the paper's edges, straighten, remove phone shadows, adjust light and colour, make one PDF and send it to Certify, Edit PDF, the share sheet or a locked OneDrive folder. Runs on the device only; see section 11 | 9 |
 | Locked save folder (2026-12-25) | On computers with Chrome or Edge: choose the synced OneDrive folder once, then scans and finished PDFs are saved straight into it | 9 |
+| Home page (2026-12-25) | First page with three large cards, one colour each: รับรองสำเนา, สแกนเอกสาร, แก้ไข PDF. Unfinished work shows on its card ("ค้างอยู่ 3 หน้า", ทำต่อ) | 10 |
 
 ---
 
@@ -314,6 +315,7 @@ Never deploy the project root. Until 2026-11-19 it was deployed that way, which 
 | Screen (hash) | Contents |
 | --- | --- |
 | Lock (overlay) | Checking → Google sign-in gate (session-only switch, offline PIN button when offline) → first-time PIN setup / PIN unlock (typed field + on-screen keypad; letters allowed; lockout after 5 and 8 wrong tries), forgot-PIN (Google re-auth), sign out & wipe. Open at page load so the workspace never flashes. |
+| `#home` (default; any unknown hash also lands here) | Three main-tool cards (`.fn-card`), stacked on phones and side by side from 680 px. ประวัติ / คลัง / ตั้งค่า links below on phones and iPad portrait only. Dropping or pasting a file here opens it in Certify. |
 | `#certify` | Header (menu on phones, title + file/page summary, undo/redo, **สร้าง PDF**). Preview stage with overlays: all pages / this page, hold-eye compare, handles toggle, zoom, prev/next, page pill; drag to move, ↻ handle rotates (snaps 0/±35/±90), ⤢ handle resizes, two fingers resize+rotate+move. Filmstrip of every page (vertical column ≥1280 px). Tool tabs: เอกสาร / ข้อความ / ลายเซ็น / หมึก / ตำแหน่ง / ป้องกัน. **สร้าง PDF** opens a sheet: pre-send check → progress → results (download, share, ZIP, share all, open in Edit PDF). |
 | `#edit-pdf` | Board of page cards (tap = select, press-and-hold / mouse drag = reorder, double-click = annotate), action bar (rotate, draw/text, extract, delete, clear), export options (quality presets, page size, file name) in a right column (wide) or sheet (phone). Annotate studio: select, text, pen, highlight (hold-to-snap), line, arrow, box, circle, blur/mosaic/redact; per-page undo/redo. |
 | `#history` | Grouped by day, search, "use this wording again", delete, clear all (cloud too). |
@@ -325,12 +327,13 @@ Never deploy the project root. Until 2026-11-19 it was deployed that way, which 
 
 | Condition | Layout |
 | --- | --- |
-| default (phones, iPad portrait) | Stacked: header → preview → filmstrip → tool tabs → tool panel. Panel height is draggable on the tab bar (stored as a ratio of screen height in `truecopy_ui_v2.panelRatio`); tap the grip to collapse. Typing in the panel hides the filmstrip so the preview stays visible above the keyboard. 700–899 px wide: panel content in 2 columns. Navigation is a slide-in drawer. |
+| default (phones, iPad portrait) | Stacked: header → preview → filmstrip → tool tabs → tool panel. Panel height is draggable on the tab bar (stored as a ratio of screen height in `truecopy_ui_v2.panelRatio`); tap the grip to collapse. Typing in the panel hides the filmstrip so the preview stays visible above the keyboard. 700–899 px wide: panel content in 2 columns. Navigation is a slide-in drawer: หน้าแรก, then the three main tools (งานหลัก) as coloured blocks, then อื่นๆ. |
 | `orientation: landscape` and height ≤ 520 px (phones sideways) | Preview left, tools right. |
-| ≥ 900 px wide and ≥ 521 px tall | Nav rail (92 px) + preview + 340–380 px tool column. |
+| ≥ 900 px wide and ≥ 521 px tall | Nav rail (92 px; compact below 760 px tall so it does not scroll) + preview + 340–380 px tool column. |
 | ≥ 1280 px | Adds the vertical filmstrip column on the left. |
 
 - **Never** use sideways-scrolling rows for chips, signature cards or toolbars. The user reported cut-off items as a bug ("หลุดขอบ"). Rows wrap (`.chips`, `.sig-row`, `.an-props`, `.an-dock`, `.ebar`). Only the page filmstrip and the preview scroll.
+- **The three main tools must stand out from everything else** (user request, 2026-12-25: "มันราบเรียบไปหมด"). Their colours are set once by `.fn-certify` (follows the app accent), `.fn-scan` (teal) and `.fn-edit` (orange) as `--fn` / `--fn-on`; Graphite uses its single accent for all three. Do not give these coloured tiles to other menu items.
 - Text inputs use 16 px font (stops iOS zoom). Long single-line labels use ellipsis; everything else wraps.
 - Every colour is a CSS token; app styles override tokens on `:root[data-skin=…]` for light **and** dark. `--accent-2` is the secondary accent (gold in Navy & gold).
 - Tested with a script that flags any element outside its container or overflowing text, at 320/375/390/430 (phones), 844×390 (phone landscape), 820×1180 (iPad portrait), 1024/1180 (iPad landscape), 1366/1440 (laptop), in Thai and English, on every tab, sheet and the lock screen.
