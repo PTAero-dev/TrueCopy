@@ -949,8 +949,100 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 .dropzone-ov.show { display: grid; }
 .dropzone-ov > div { border: 3px dashed #ffffff; border-radius: 24px; padding: 40px 28px; color: #ffffff; text-align: center; font-size: 20px; font-weight: 700; display: flex; flex-direction: column; align-items: center; gap: 10px; max-width: 460px; }
 
+/* ---------- Document scanner (full screen: camera → edges → light & colour) ---------- */
+.scan { position: fixed; inset: 0; z-index: 70; display: none; background: var(--bg); background-image: var(--bg-art);
+  grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top" "cam" "shoot"; }
+.scan.open { display: grid; }
+.scan .an-top { grid-area: top; }
+.scan[data-step="review"] { grid-template-rows: auto minmax(120px, 1fr) auto auto auto; grid-template-areas: "top" "work" "tabs" "tools" "strip"; }
+.scan[data-step="camera"] :is(.sc-work, .sc-tabs, .sc-tools, .sc-strip), .scan[data-step="review"] :is(.sc-cam, .sc-shoot) { display: none; }
+.scan:not([data-cam="live"]) .sc-shoot { display: none; }
+.scan[data-cam="panel"] .sc-cam { background: transparent; }
+.sc-title { flex: 1; min-width: 0; padding-left: 4px; line-height: 1.3; }
+.sc-title b { display: block; font-size: 16px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-title small { display: block; font-size: 12.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sc-cam { grid-area: cam; position: relative; min-height: 0; overflow: hidden; background: #0b0e14; }
+.sc-cam video, .sc-cam > canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sc-cam video { object-fit: contain; }
+.sc-cam > canvas { pointer-events: none; }
+.sc-tip { position: absolute; left: 50%; bottom: 14px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 24px); padding: 7px 14px; border-radius: 14px; background: rgba(11, 14, 20, .74); color: #ffffff; font-size: 13.5px; font-weight: 600; line-height: 1.4; text-align: center; }
+.sc-tip.ok { background: rgba(11, 122, 85, .9); }
+.sc-tip:empty { display: none; }
+.sc-flash { position: absolute; inset: 0; background: #ffffff; opacity: 0; pointer-events: none; }
+.sc-flash.on { animation: scflash .32s ease-out; }
+@keyframes scflash { 0% { opacity: .85; } 100% { opacity: 0; } }
+.sc-torch { position: absolute; right: 12px; top: 12px; }
+.sc-shoot { grid-area: shoot; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; gap: 10px; background: var(--surface); border-top: 1px solid var(--line);
+  padding: 12px max(14px, env(safe-area-inset-right, 0px)) calc(12px + env(safe-area-inset-bottom, 0px)) max(14px, env(safe-area-inset-left, 0px)); }
+.sc-side { min-width: 0; width: 100%; max-width: 128px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px; min-height: 64px; padding: 4px; border: 0; border-radius: 12px; background: transparent; color: var(--text-2); font-size: 12.5px; font-weight: 600; line-height: 1.25; text-align: center; cursor: pointer; }
+.sc-side:hover { background: var(--surface-2); color: var(--text); }
+.sc-side canvas { height: 40px; width: auto; max-width: 60px; border-radius: 5px; border: 1.5px solid var(--accent); background: var(--paper); }
+.sc-shutter { width: 74px; height: 74px; border-radius: 50%; border: 4px solid var(--accent); background: var(--surface); padding: 5px; cursor: pointer; display: grid; }
+.sc-shutter::before { content: ""; border-radius: 50%; background: var(--accent); transition: transform .12s; }
+.sc-shutter:active::before { transform: scale(.88); }
+.sc-shutter:disabled { opacity: .35; cursor: not-allowed; }
+.sc-work { grid-area: work; min-height: 0; min-width: 0; display: grid; grid-template-columns: minmax(0, 1fr); }
+.sc-view { position: relative; min-width: 0; min-height: 0; overflow: hidden; }
+.sc-crop { background: #171b23; }
+.sc-crop > canvas { position: absolute; left: 0; top: 0; touch-action: none; }
+.sc-crop > canvas:focus-visible { outline-offset: -4px; }
+.sc-out { background: var(--mat); display: grid; place-items: center; }
+.sc-out canvas { display: block; background: var(--paper); box-shadow: 0 8px 26px rgba(0, 0, 0, .22); }
+.scan[data-tab="crop"] .sc-out, .scan[data-tab="look"] .sc-crop { display: none; }
+.sc-loupe { position: absolute; top: 10px; width: 118px; height: 118px; border-radius: 50%; border: 3px solid #ffffff; box-shadow: 0 4px 18px rgba(0, 0, 0, .5); pointer-events: none; }
+.sc-warn { position: absolute; left: 50%; top: 10px; transform: translateX(-50%); width: max-content; max-width: calc(100% - 20px); display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 12px; background: var(--warn-soft); background-color: #fcefd8; color: #7a4700; font-size: 13px; font-weight: 600; line-height: 1.35; pointer-events: none; }
+.sc-cap { position: absolute; left: 10px; bottom: 10px; padding: 3px 10px; border-radius: 999px; background: rgba(11, 14, 20, .66); color: #ffffff; font-size: 12px; font-weight: 600; pointer-events: none; }
+.sc-tabs { grid-area: tabs; background: var(--surface); border-top: 1px solid var(--line); padding: 8px max(12px, env(safe-area-inset-right, 0px)) 0 max(12px, env(safe-area-inset-left, 0px)); }
+.sc-tools { grid-area: tools; background: var(--surface); min-width: 0; min-height: 0; max-height: 38vh; overflow-y: auto; overscroll-behavior: contain; padding: 10px max(12px, env(safe-area-inset-right, 0px)) 10px max(12px, env(safe-area-inset-left, 0px)); }
+.sc-pane { display: none; flex-direction: column; gap: 10px; min-width: 0; }
+.scan[data-tab="crop"] .sc-pane[data-sc="crop"], .scan[data-tab="look"] .sc-pane[data-sc="look"] { display: flex; }
+.sc-acts { display: grid; grid-template-columns: repeat(auto-fit, minmax(54px, 1fr)); gap: 2px; }
+.sc-acts .act { min-width: 0; font-size: 11.5px; overflow-wrap: anywhere; line-height: 1.2; }
+.sc-range { display: grid; grid-template-columns: minmax(70px, auto) minmax(0, 1fr) 42px; align-items: center; gap: 10px; font-size: 13.5px; font-weight: 600; color: var(--text-2); }
+.sc-range input[type="range"] { height: 30px; }
+.sc-range output { text-align: right; font-size: 12.5px; color: var(--text-3); font-variant-numeric: tabular-nums; }
+.scan .sc-strip { flex-direction: row; align-items: center; gap: 6px; overflow-x: auto; overflow-y: hidden; border-right: 0; border-top: 1px solid var(--line); padding: 8px max(12px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(12px, env(safe-area-inset-left, 0px)); }
+.sc-strip .thumbs { display: flex; }
+.sc-strip .thumb { width: 44px; height: 58px; aspect-ratio: auto; }
+.sc-strip .strip-add { width: 52px; height: 58px; display: grid; }
+.sc-dest { display: grid; gap: 8px; }
+.sc-dest button { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 58px; padding: 9px 12px; border-radius: 13px; border: 1.5px solid var(--line-strong); background: var(--surface); color: var(--text); text-align: left; cursor: pointer; }
+.sc-dest button:hover { border-color: var(--accent-fg); }
+.sc-dest button:disabled { opacity: .5; cursor: progress; }
+.sc-dest button.main { background: var(--accent); border-color: var(--accent); color: var(--accent-on); }
+.sc-dest .row-text { flex: 1; min-width: 0; }
+.sc-dest button.main small { color: inherit; opacity: .82; }
+.sc-dest small { overflow-wrap: anywhere; }
+/* messages sit above the shutter and the page strip instead of on top of them */
+.scan.open ~ .toast { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+.scan.open[data-step="camera"][data-cam="live"] ~ .toast { bottom: calc(160px + env(safe-area-inset-bottom, 0px)); }
+.scan.open ~ .toast:not(.show) { visibility: hidden; }
+.scan.open ~ .modal.open ~ .toast { bottom: calc(18px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 700px) and (min-height: 521px) { /* photo and result side by side, both tool groups visible */
+  .scan .sc-work { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .scan[data-tab] .sc-view { display: block; }
+  .scan[data-tab] .sc-out { display: grid; }
+  .scan .sc-tabs { display: none; }
+  .scan .sc-tools { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 24px; align-items: start; border-top: 1px solid var(--line); }
+  .scan[data-step="camera"] .sc-tools { display: none; }
+  .scan[data-tab] .sc-pane { display: flex; }
+}
+@media (min-width: 900px) and (min-height: 521px) {
+  .scan[data-step="review"] { grid-template-columns: minmax(0, 1fr) 340px; grid-template-rows: auto minmax(0, 1fr) auto; grid-template-areas: "top top" "work tools" "strip tools"; }
+  .scan .sc-tools { grid-template-columns: minmax(0, 1fr); align-content: start; gap: 22px; max-height: none; border-top: 0; border-left: 1px solid var(--line); padding: 18px 16px; }
+}
+@media (orientation: landscape) and (max-height: 520px) { /* phone held sideways */
+  .scan { grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto minmax(0, 1fr); grid-template-areas: "top top" "cam shoot"; }
+  .sc-shoot { grid-template-columns: 1fr; grid-template-rows: 1fr auto 1fr; border-top: 0; border-left: 1px solid var(--line); padding: 8px max(10px, env(safe-area-inset-right, 0px)) 8px 10px; width: 118px; }
+  .scan[data-step="review"] { grid-template-columns: minmax(0, 1fr) min(330px, 46vw); grid-template-rows: auto auto minmax(0, 1fr) auto; grid-template-areas: "top top" "work tabs" "work tools" "work strip"; }
+  .scan .sc-work { grid-template-columns: minmax(0, 1fr); }
+  .scan .sc-tools { max-height: none; }
+  .scan .sc-strip { padding-top: 4px; padding-bottom: 4px; }
+  .sc-loupe { width: 92px; height: 92px; }
+}
+
 /* ---------- Glass style: frosted panels over the colour backdrop ---------- */
-:root[data-skin="glass"] :is(.vhead, .nav, .tooltabs, .toolpanel, .strip, .etool, .ebar, .eside, .modal-card, .an-top, .an-props, .an-dock, .an-text) {
+:root[data-skin="glass"] :is(.vhead, .nav, .tooltabs, .toolpanel, .strip, .etool, .ebar, .eside, .modal-card, .an-top, .an-props, .an-dock, .an-text, .sc-shoot, .sc-tabs, .sc-tools) {
   -webkit-backdrop-filter: blur(18px) saturate(160%); backdrop-filter: blur(18px) saturate(160%);
 }
 :root[data-skin="glass"] :is(.card, .set-card, .h-item, .tpl-card, .sig-tile, .file-row, .q-card, .share-t, .check-item, .out-row, .empty-card) {
@@ -1057,6 +1149,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     
     <div class="nav-items">
       <a class="nav-item" href="#certify" data-nav="certify"><svg class="i"><use href="#i-stamp"/></svg><span class="nav-text"><span class="nav-label" data-en="Certify">รับรองสำเนา</span><span class="nav-desc" data-en="Stamp and sign every page">ประทับตราและลายเซ็นทุกหน้า</span></span></a>
+      <button class="nav-item" type="button" data-action="scan-open"><svg class="i"><use href="#i-camera"/></svg><span class="nav-text"><span class="nav-label" data-en="Scan">สแกนเอกสาร</span><span class="nav-desc" data-en="Photo to clean PDF">ถ่ายรูปเป็น PDF ลบเงา ตัดขอบ</span></span></button>
       <a class="nav-item" href="#edit-pdf" data-nav="edit-pdf"><svg class="i"><use href="#i-fileedit"/></svg><span class="nav-text"><span class="nav-label" data-en="Edit PDF">แก้ไข PDF</span><span class="nav-desc" data-en="Merge, reorder, draw, blur">รวม จัดเรียง วาด เบลอ</span></span><span class="badge nav-count tnum" id="navEdCount">0</span></a>
       <a class="nav-item" href="#history" data-nav="history"><svg class="i"><use href="#i-history"/></svg><span class="nav-text"><span class="nav-label" data-en="History">ประวัติ</span><span class="nav-desc" data-en="What you certified, and when">เอกสารที่เคยรับรองแล้ว</span></span><span class="badge nav-count tnum" id="navHistCount">0</span></a>
       <a class="nav-item" href="#library" data-nav="library"><svg class="i"><use href="#i-library"/></svg><span class="nav-text"><span class="nav-label" data-en="Library">คลัง</span><span class="nav-desc" data-en="Templates and signatures">เทมเพลตและลายเซ็น</span></span></a>
@@ -1126,6 +1219,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
             <p data-en="PDF (including password-protected), JPG or PNG. Files stay on this device.">PDF (รวมไฟล์ที่มีรหัสผ่าน) JPG หรือ PNG ไฟล์ไม่ถูกส่งออกจากเครื่องนี้</p>
             <div class="btn-row" style="width:100%">
               <button class="btn btn-primary" type="button" data-action="pick-files"><svg class="i"><use href="#i-plus"/></svg><span data-en="Choose files">เลือกไฟล์</span></button>
+              <button class="btn" type="button" data-action="scan-open"><svg class="i"><use href="#i-camera"/></svg><span data-en="Scan with the camera">ถ่ายรูปสแกนเอกสาร</span></button>
             </div>
           </div>
         </div>
@@ -1153,7 +1247,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
               <span class="drop-text"><b data-en="Add documents">เพิ่มเอกสาร</b><small data-en="PDF, JPG, PNG · several at once · drag & drop or paste">PDF, JPG, PNG · หลายไฟล์พร้อมกัน · ลากมาวางหรือวาง (Ctrl+V)</small></span>
             </button>
             <div class="btn-row span-2">
-              <button class="btn btn-sm" type="button" data-action="camera"><svg class="i i-sm"><use href="#i-camera"/></svg><span data-en="Photograph a page">ถ่ายรูปเอกสาร</span><span class="new" data-en="New">ใหม่</span></button>
+              <button class="btn btn-sm" type="button" data-action="scan-open"><svg class="i i-sm"><use href="#i-camera"/></svg><span data-en="Scan with the camera">ถ่ายรูปสแกนเอกสาร</span><span class="new" data-en="New">ใหม่</span></button>
             </div>
             <div class="group">
               <div class="group-title"><span data-en="Files in this set">ไฟล์ในชุดนี้</span><span class="badge tnum" id="docsCount">0</span></div>
@@ -1475,6 +1569,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       </header>
       <div class="etool">
         <button class="btn btn-sm btn-primary" type="button" data-action="ed-add"><svg class="i i-sm"><use href="#i-plus"/></svg><span data-en="Add files">เพิ่มไฟล์</span></button>
+        <button class="btn btn-sm" type="button" data-action="scan-open"><svg class="i i-sm"><use href="#i-camera"/></svg><span data-en="Scan">สแกน</span></button>
         <button class="btn btn-sm" type="button" data-action="ed-import"><svg class="i i-sm"><use href="#i-stamp"/></svg><span data-en="From Certify">ดึงจากหน้ารับรอง</span></button>
         <span class="spacer"></span>
         <button class="btn btn-sm btn-ghost" type="button" data-action="ed-select-all" id="btnEdSelAll"><span data-en="Select all">เลือกทั้งหมด</span></button>
@@ -1491,7 +1586,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
             <svg class="i i-lg" style="color:var(--accent-fg)"><use href="#i-fileedit"/></svg>
             <h2 data-en="Nothing on the board yet">ยังไม่มีหน้าเอกสาร</h2>
             <p data-en="Add PDFs or photos to merge, reorder, rotate, split, draw on or blur.">เพิ่ม PDF หรือรูปภาพเพื่อรวม จัดเรียง หมุน แยก วาด หรือเบลอ</p>
-            <button class="btn btn-primary" type="button" data-action="ed-add"><svg class="i"><use href="#i-plus"/></svg><span data-en="Add files">เพิ่มไฟล์</span></button>
+            <div class="btn-row" style="width:100%">
+              <button class="btn btn-primary" type="button" data-action="ed-add"><svg class="i"><use href="#i-plus"/></svg><span data-en="Add files">เพิ่มไฟล์</span></button>
+              <button class="btn" type="button" data-action="scan-open"><svg class="i"><use href="#i-camera"/></svg><span data-en="Scan with the camera">ถ่ายรูปสแกนเอกสาร</span></button>
+            </div>
           </div>
         </div>
       </div>
@@ -1633,6 +1731,10 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
           <div class="set-group">
             <h2 data-en="App">แอป</h2>
             <div class="set-card">
+              <div class="set-row">
+                <div class="row-text"><b data-en="OneDrive save folder">โฟลเดอร์ OneDrive สำหรับบันทึก</b><small id="folderSub"></small></div>
+                <div class="btn-row" id="folderBtns"><button class="btn btn-sm" type="button" data-action="folder-pick" id="btnFolderPick"><svg class="i i-sm"><use href="#i-folder"/></svg><span></span></button><button class="btn btn-sm btn-ghost" type="button" data-action="folder-forget" id="btnFolderForget"><span data-en="Stop using">เลิกใช้</span></button></div>
+              </div>
               <div class="set-row" id="installRow" hidden>
                 <div class="row-text"><b data-en="Install TrueCopy on this device">ติดตั้ง TrueCopy ลงเครื่อง</b><small data-en="Opens like an app and works offline">เปิดใช้เหมือนแอป ใช้งานออฟไลน์ได้</small></div>
                 <button class="btn btn-sm" type="button" data-action="install"><svg class="i i-sm"><use href="#i-phone"/></svg><span data-en="Install">ติดตั้ง</span></button>
@@ -1668,9 +1770,93 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
 <datalist id="dlOrg"></datalist>
 <input id="fileInput" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple hidden>
 <input id="camInput" type="file" accept="image/*" capture="environment" hidden>
+<input id="scanInput" type="file" accept="image/jpeg,image/png,image/webp" multiple hidden>
 <input id="edFileInput" type="file" accept=".pdf,image/jpeg,image/png,image/webp" multiple hidden>
 <input id="sigInput" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <input id="fontInput" type="file" accept=".ttf,.otf,.woff,.woff2" hidden>
+
+<!-- Document scanner: camera → edges → light & colour → PDF -->
+<div class="scan" id="scan" data-step="camera" data-tab="crop" role="dialog" aria-modal="true" aria-labelledby="scTitle">
+  <div class="an-top">
+    <button class="icon-btn" type="button" data-action="scan-close" aria-label="ปิด" data-en-title="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    <div class="sc-title"><b id="scTitle" data-en="Scan document">สแกนเอกสาร</b><small id="scSub">—</small></div>
+    <button class="btn btn-primary btn-sm" type="button" data-action="scan-next" id="btnScNext" disabled><span>ถัดไป</span><svg class="i i-sm"><use href="#i-right"/></svg></button>
+  </div>
+  <div class="sc-cam" id="scCam">
+    <video id="scVideo" playsinline muted autoplay></video>
+    <canvas id="scLive" aria-hidden="true"></canvas>
+    <div class="sc-flash" id="scFlash"></div>
+    <button class="ov-btn sc-torch" type="button" id="btnTorch" data-action="scan-torch" aria-pressed="false" aria-label="ไฟฉาย" data-en-title="Torch" hidden><svg class="i"><use href="#i-sun"/></svg></button>
+    <div class="sc-tip" id="scTip" role="status"></div>
+    <div class="empty" id="scNoCam" hidden>
+      <div class="empty-card">
+        <span class="drop-ico"><svg class="i i-lg"><use href="#i-camera"/></svg></span>
+        <h2 id="scNoTitle"></h2>
+        <p id="scNoText"></p>
+        <div class="btn-row" style="width:100%">
+          <button class="btn btn-primary" type="button" data-action="scan-pick"><svg class="i"><use href="#i-image"/></svg><span data-en="Choose photos">เลือกรูปถ่าย</span></button>
+          <button class="btn" type="button" data-action="scan-syscam" id="btnSysCam"><svg class="i"><use href="#i-camera"/></svg><span data-en="Use the phone’s camera app">ใช้แอปกล้องของเครื่อง</span></button>
+          <button class="btn" type="button" data-action="scan-webcam" id="btnWebcam"><span></span></button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="sc-shoot">
+    <button class="sc-side" type="button" data-action="scan-pick"><svg class="i i-lg"><use href="#i-image"/></svg><span data-en="Choose photos">เลือกรูปถ่าย</span></button>
+    <button class="sc-shutter" type="button" id="btnShutter" data-action="scan-shoot" aria-label="ถ่ายหน้านี้" data-en-title="Take this page" disabled></button>
+    <button class="sc-side" type="button" id="scLast" data-action="scan-next" hidden><canvas width="1" height="1"></canvas><span></span></button>
+  </div>
+  <div class="sc-work">
+    <div class="sc-view sc-crop" id="scCropView">
+      <canvas id="scCrop" tabindex="0" role="application"></canvas>
+      <canvas class="sc-loupe" id="scLoupe" hidden></canvas>
+      <div class="sc-warn" id="scWarn" hidden><svg class="i i-sm"><use href="#i-alert"/></svg><span></span></div>
+    </div>
+    <div class="sc-view sc-out" id="scOutView"><canvas id="scOut" width="1" height="1"></canvas></div>
+  </div>
+  <div class="sc-tabs"><div class="seg">
+    <button type="button" data-action="scan-tab" data-id="crop"><svg class="i i-sm"><use href="#i-fit"/></svg><span data-en="Edges">ขอบกระดาษ</span></button>
+    <button type="button" data-action="scan-tab" data-id="look"><svg class="i i-sm"><use href="#i-sparkle"/></svg><span data-en="Light &amp; colour">แสงและสี</span></button>
+  </div></div>
+  <div class="sc-tools">
+    <div class="sc-pane" data-sc="crop">
+      <div class="sc-acts">
+        <button class="act" type="button" data-action="scan-auto"><svg class="i"><use href="#i-sparkle"/></svg><span data-en="Find edges">หาขอบใหม่</span></button>
+        <button class="act" type="button" data-action="scan-full"><svg class="i"><use href="#i-image"/></svg><span data-en="Whole photo">เต็มภาพ</span></button>
+        <button class="act" type="button" data-action="scan-rotate"><svg class="i"><use href="#i-rotate"/></svg><span data-en="Rotate">หมุน 90°</span></button>
+        <button class="act" type="button" data-action="scan-retake"><svg class="i"><use href="#i-camera"/></svg><span data-en="Retake">ถ่ายใหม่</span></button>
+        <button class="act danger" type="button" data-action="scan-delete"><svg class="i"><use href="#i-trash"/></svg><span data-en="Delete">ลบหน้า</span></button>
+      </div>
+      <p class="hint" data-en="Drag a corner or a side. It snaps to the paper edge when you get close.">ลากมุมหรือเส้นขอบได้ เมื่อเข้าใกล้ขอบกระดาษ เส้นจะดูดเข้าหาเอง</p>
+    </div>
+    <div class="sc-pane" data-sc="look">
+      <div class="chips" id="scLooks"></div>
+      <p class="hint" id="scLookHint"></p>
+      <label class="sc-range" id="scShadowRow"><span data-en="Remove shadow">ลบเงา</span><input type="range" min="0" max="100" step="5" data-sc-adj="shadow"><output></output></label>
+      <label class="sc-range"><span data-en="Brightness">ความสว่าง</span><input type="range" min="-50" max="50" step="5" data-sc-adj="bright"><output></output></label>
+      <label class="sc-range"><span data-en="Contrast">ความเข้ม</span><input type="range" min="-50" max="50" step="5" data-sc-adj="contrast"><output></output></label>
+      <div class="btn-row"><button class="btn btn-sm" type="button" data-action="scan-look-reset"><svg class="i i-sm"><use href="#i-refresh"/></svg><span data-en="Reset">คืนค่า</span></button><button class="btn btn-sm btn-soft" type="button" data-action="scan-look-all" id="btnLookAll"><svg class="i i-sm"><use href="#i-layers"/></svg><span data-en="Use on every page">ใช้กับทุกหน้า</span></button></div>
+    </div>
+  </div>
+  <div class="strip sc-strip" id="scStrip"></div>
+</div>
+
+<!-- Scanner: name the PDF and choose where it goes -->
+<div class="modal" id="scanModal" role="dialog" aria-modal="true" aria-labelledby="scanModalTitle">
+  <div class="modal-card">
+    <div class="modal-head">
+      <span class="head-ico"><svg class="i"><use href="#i-file"/></svg></span>
+      <div class="head-text"><h2 id="scanModalTitle" data-en="Make the PDF">สร้าง PDF จากภาพสแกน</h2><p id="scanModalSub"></p></div>
+      <button class="icon-btn" type="button" data-action="scan-modal-close" aria-label="ปิด" data-en-title="Close"><svg class="i"><use href="#i-x"/></svg></button>
+    </div>
+    <div class="modal-body">
+      <div class="field"><label class="label" for="inScanName" data-en="File name">ชื่อไฟล์</label><input class="input" id="inScanName" type="text" maxlength="120" autocomplete="off"></div>
+      <div class="field"><label class="label" for="selScanPaper" data-en="Page size">ขนาดหน้า</label><select class="select" id="selScanPaper"><option value="auto" data-en="Match each document (A4 is detected)">ตามเอกสารจริง (รู้จัก A4 เอง)</option><option value="a4" data-en="Centre everything on A4">วางกลางกระดาษ A4 ทุกหน้า</option></select></div>
+      <div class="sc-dest" id="scanDest"></div>
+      <div id="scanProg" hidden><div class="progress"><i id="scanBar"></i></div><div class="prog-meta"><span id="scanProgText"></span></div></div>
+    </div>
+  </div>
+</div>
 
 <!-- Create PDF: pre-flight check → progress → result -->
 <div class="modal" id="exportModal" role="dialog" aria-modal="true" aria-labelledby="exportTitle">
@@ -3460,6 +3646,644 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function closeAnnot() { $('#annot').classList.remove('open'); closeTextBar(); an.sel = null; renderBoard(); }
 
   // ======================================================================
+  // 12b. Document scanner: camera / photos → find the paper → straighten → remove shadows → PDF. Everything stays on this device.
+  // ======================================================================
+  // Pure pixel code (no DOM). Runs inside a Web Worker built from this function's own source, or on the main thread if workers are blocked.
+  function scanCore() {
+    const clampN = (v, a, b) => (v < a ? a : v > b ? b : v);
+    // ---- small filters on Float32 planes ----
+    function blur121(src, w, h, times) {
+      let a = src; let b = new Float32Array(w * h);
+      for (let t = 0; t < times; t++) {
+        for (let y = 0; y < h; y++) { const r = y * w; for (let x = 0; x < w; x++) { const l = x ? x - 1 : 0; const q = x < w - 1 ? x + 1 : x; b[r + x] = (a[r + l] + 2 * a[r + x] + a[r + q]) * 0.25; } }
+        const c = a === src ? new Float32Array(w * h) : a;
+        for (let y = 0; y < h; y++) { const u = (y ? y - 1 : 0) * w; const r = y * w; const d = (y < h - 1 ? y + 1 : y) * w; for (let x = 0; x < w; x++) c[r + x] = (b[u + x] + 2 * b[r + x] + b[d + x]) * 0.25; }
+        a = c;
+      }
+      return a;
+    }
+    // running maximum (minimum = maximum of the negative) with the van Herk trick: cost does not grow with the radius
+    function runMax(a, w, h, r) {
+      const n = 2 * r + 1; const pass = (src, len, stride, count, step) => {
+        const out = new Float32Array(src.length); const m = len + 2 * r; const L = new Float32Array(m + n); const F = new Float32Array(m + n); const B = new Float32Array(m + n);
+        for (let c = 0; c < count; c++) {
+          const o = c * step; for (let i = 0; i < m + n; i++) L[i] = i >= r && i < r + len ? src[o + (i - r) * stride] : -1e9;
+          for (let i = 0; i < m + n; i++) F[i] = i % n && F[i - 1] > L[i] ? F[i - 1] : L[i];
+          for (let i = m + n - 1; i >= 0; i--) B[i] = (i + 1) % n && i < m + n - 1 && B[i + 1] > L[i] ? B[i + 1] : L[i];
+          for (let i = 0; i < len; i++) { const p = B[i]; const q = F[i + n - 1]; out[o + i * stride] = p > q ? p : q; }
+        }
+        return out;
+      };
+      return pass(pass(a, w, 1, h, w), h, w, w, 1);
+    }
+    function boxBlur(src, w, h, r, times) {
+      let a = Float32Array.from(src); const run = (n, stride, count, step) => { const o = new Float32Array(a.length); for (let c = 0; c < count; c++) { const b = c * step; let s = 0; for (let k = -r; k <= r; k++) s += a[b + clampN(k, 0, n - 1) * stride]; for (let i = 0; i < n; i++) { o[b + i * stride] = s / (2 * r + 1); s += a[b + Math.min(n - 1, i + r + 1) * stride] - a[b + Math.max(0, i - r) * stride]; } } a = o; };
+      for (let t = 0; t < times; t++) { run(w, 1, h, w); run(h, w, w, 1); }
+      return a;
+    }
+    const closing = (src, w, h, r) => { const d = runMax(src, w, h, r); for (let i = 0; i < d.length; i++) d[i] = -d[i]; const e = runMax(d, w, h, r); for (let i = 0; i < e.length; i++) e[i] = -e[i]; return e; };
+    function planes(px, w, h) {
+      const n = w * h; const Y = new Float32Array(n); const U = new Float32Array(n); const V = new Float32Array(n);
+      for (let i = 0, j = 0; i < n; i++, j += 4) { const r = px[j]; const g = px[j + 1]; const b = px[j + 2]; const y = 0.299 * r + 0.587 * g + 0.114 * b; Y[i] = y; U[i] = (b - y) * 0.8; V[i] = (r - y) * 0.8; }
+      return [Y, U, V];
+    }
+    // strongest colour/brightness gradient per pixel
+    function gradient(chs, w, h) {
+      const n = w * h; const mag = new Float32Array(n); const gx = new Float32Array(n); const gy = new Float32Array(n);
+      for (const p of chs) for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x;
+        const dx = (p[i - w + 1] + 2 * p[i + 1] + p[i + w + 1] - p[i - w - 1] - 2 * p[i - 1] - p[i + w - 1]) * 0.125;
+        const dy = (p[i + w - 1] + 2 * p[i + w] + p[i + w + 1] - p[i - w - 1] - 2 * p[i - w] - p[i - w + 1]) * 0.125;
+        const m = dx * dx + dy * dy; if (m > mag[i]) { mag[i] = m; gx[i] = dx; gy[i] = dy; }
+      }
+      for (let i = 0; i < n; i++) if (mag[i] > 0) { const m = Math.sqrt(mag[i]); mag[i] = m; gx[i] /= m; gy[i] /= m; }
+      return { mag, gx, gy };
+    }
+    // ---- line candidates (Hough voting along the gradient direction, then least-squares refinement) ----
+    function findLines(E, gx, gy, w, h, maxLines, minLen) {
+      const nT = 180; const rMax = Math.ceil(Math.hypot(w, h)); const nR = 2 * rMax + 1; const acc = new Float32Array(nT * nR);
+      const cos = new Float32Array(nT); const sin = new Float32Array(nT); for (let t = 0; t < nT; t++) { cos[t] = Math.cos((t * Math.PI) / nT); sin[t] = Math.sin((t * Math.PI) / nT); }
+      const pts = [];
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x; const e = E[i]; if (e < 0.12) continue; pts.push(i);
+        let a = Math.atan2(gy[i], gx[i]); if (a < 0) a += Math.PI; const t0 = Math.round((a * nT) / Math.PI);
+        for (let d = -4; d <= 4; d++) { let t = t0 + d; if (t < 0) t += nT; else if (t >= nT) t -= nT; const r = Math.round(x * cos[t] + y * sin[t]) + rMax; acc[t * nR + r] += e * (1 - Math.abs(d) * 0.12); }
+      }
+      const lines = []; const need = minLen * Math.min(w, h);
+      for (let k = 0; k < maxLines * 2 && lines.length < maxLines; k++) {
+        let best = need; let bi = -1;
+        for (let i = 0; i < acc.length; i++) if (acc[i] > best) { best = acc[i]; bi = i; }
+        if (bi < 0) break;
+        const t = Math.floor(bi / nR); const r = (bi % nR) - rMax;
+        for (let dt = -3; dt <= 3; dt++) { let tt = t + dt; let rr = r; if (tt < 0) { tt += nT; rr = -r; } else if (tt >= nT) { tt -= nT; rr = -r; } for (let dr = -4; dr <= 4; dr++) { const q = rr + dr + rMax; if (q >= 0 && q < nR) acc[tt * nR + q] = 0; } }
+        let nx = cos[t]; let ny = sin[t]; let c = r;
+        for (let pass = 0; pass < 3; pass++) {
+          const tol = pass ? 1.8 : 3; let sw = 0; let sx = 0; let sy = 0; let sxx = 0; let syy = 0; let sxy = 0;
+          for (const i of pts) {
+            const x = i % w; const y = (i - x) / w; const d = x * nx + y * ny - c; if (d > tol || d < -tol) continue;
+            if (Math.abs(gx[i] * nx + gy[i] * ny) < 0.94) continue; const e = E[i]; sw += e; sx += e * x; sy += e * y; sxx += e * x * x; syy += e * y * y; sxy += e * x * y;
+          }
+          if (sw < 4) break; const mx = sx / sw; const my = sy / sw; const a = sxx / sw - mx * mx; const b = sxy / sw - mx * my; const d = syy / sw - my * my;
+          const ang = 0.5 * Math.atan2(2 * b, a - d); const ux = Math.cos(ang); const uy = Math.sin(ang); let qx = -uy; let qy = ux; if (qx * nx + qy * ny < 0) { qx = -qx; qy = -qy; } nx = qx; ny = qy; c = mx * nx + my * ny;
+        }
+        if (!lines.some((q) => { const s = q.nx * nx + q.ny * ny; return Math.abs(s) > 0.998 && Math.abs(q.c - Math.sign(s) * c) < 3; })) lines.push({ nx, ny, c, v: best });
+      }
+      return lines;
+    }
+    const cross = (a, b) => { const d = a.nx * b.ny - a.ny * b.nx; if (Math.abs(d) < 1e-6) return null; return [(a.c * b.ny - b.c * a.ny) / d, (a.nx * b.c - b.nx * a.c) / d]; };
+    const quadArea = (q) => Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2;
+    // ---- find the sheet of paper. Returns normalised corners TL, TR, BR, BL plus the lines the corner handles can snap to ----
+    function detect(px, w, h, live) {
+      const T = { frame: 0.65, area: 0.21, bright: 0.02, shade: 0.36, mn: 0.22, cor: 0.21, ext: 0.38, near: 0.11, gam: 0.4, top: 14.3, raw: 0.49, need: 0.06, frame2: 0.27, fc: 0.89, flat: 0.4 };
+      const [Y, U, V] = planes(px, w, h); const r = Math.max(2, Math.round(Math.max(w, h) / 130));
+      const by = blur121(Y, w, h, 1); const ly = by.map((v) => 46 * Math.log(v + 14)); const bu = blur121(U, w, h, 2); const bv = blur121(V, w, h, 2);
+      const hue = (p) => p.map((v, i) => (v * 105) / (by[i] + 25)); const clean = gradient([blur121(closing(ly, w, h, r), w, h, 1), hue(bu), hue(bv)], w, h); const raw = gradient([ly], w, h);
+      const n = w * h; const mag = new Float32Array(n); const gx = clean.gx; const gy = clean.gy;
+      for (let i = 0; i < n; i++) { const a = clean.mag[i]; const b = raw.mag[i] * T.raw; if (b > a) { mag[i] = b; gx[i] = raw.gx[i]; gy[i] = raw.gy[i]; } else mag[i] = a; }
+      // thin the edges, then scale so that weak paper edges still count
+      const thin = new Float32Array(n); const vals = [];
+      for (let y = 1; y < h - 1; y++) for (let x = 1; x < w - 1; x++) {
+        const i = y * w + x; const m = mag[i]; if (m < 0.8) continue; const dx = Math.round(gx[i]); const dy = Math.round(gy[i]);
+        if (m >= mag[i + dy * w + dx] && m >= mag[i - dy * w - dx]) { thin[i] = m; vals.push(m); }
+      }
+      if (vals.length < 20) return { quad: null, conf: 0, lines: [] };
+      vals.sort((a, b) => a - b); const hi = Math.max(3, vals[Math.min(vals.length - 1, Math.floor(vals.length * 0.88))]); const top = Math.min(hi, T.top);
+      const E = new Float32Array(n); for (let i = 0; i < n; i++) if (thin[i]) { const v = thin[i] / top; E[i] = v > 1 ? 1 : v < 0.07 ? 0 : Math.pow(v, T.gam); }
+      const lines = findLines(E, gx, gy, w, h, live ? 22 : 36, T.need);
+      const H = []; const Vv = [];
+      for (const l of lines) { const a = Math.abs(l.nx); if (a > 0.64) Vv.push(l); if (a < 0.77) H.push(l); }
+      const mg = 1.5; Vv.push({ nx: 1, ny: 0, c: mg, edge: 1 }, { nx: 1, ny: 0, c: w - 1 - mg, edge: 1 }); H.push({ nx: 0, ny: 1, c: mg, edge: 1 }, { nx: 0, ny: 1, c: h - 1 - mg, edge: 1 });
+      // Walk each line once and keep running totals, so "how much of p→q is a real edge" is a subtraction.
+      const dg = Math.ceil(Math.hypot(w, h)) + 2; const lr = (i) => { const y = by[i] + 1; const g = Math.max(1, y - (0.299 * bv[i] + 0.114 * bu[i]) / 0.8 / 0.587); return [Math.log((y + bv[i] / 0.8 + 1) / g), Math.log((y + bu[i] / 0.8 + 1) / g)]; };
+      const all = [...new Set([...H, ...Vv])];
+      for (const ln of all) {
+        if (ln.edge) continue; const m = 2 * dg + 1; ln.e = new Float32Array(m + 1); ln.p = new Float32Array(m + 1); ln.sa = new Float32Array(m + 1); ln.sb = new Float32Array(m + 1); ln.fl = new Float32Array(m + 1);
+        for (let k = 0; k < m; k++) {
+          const t = k - dg; const x = ln.c * ln.nx - ln.ny * t; const y = ln.c * ln.ny + ln.nx * t; let best = 0; let pol = 0; let sa = 0; let sb = 0; let fl = 0;
+          if (x > 1 && y > 1 && x < w - 2 && y < h - 2) {
+            for (let d = -1; d <= 1; d++) { const xx = Math.round(x + ln.nx * d); const yy = Math.round(y + ln.ny * d); if (xx < 1 || yy < 1 || xx >= w - 1 || yy >= h - 1) continue; const j = yy * w + xx; if (E[j] > best && Math.abs(gx[j] * ln.nx + gy[j] * ln.ny) > 0.9) best = E[j]; }
+            if (best > 0) {
+              const xa = Math.round(x + ln.nx * 4); const ya = Math.round(y + ln.ny * 4); const xb = Math.round(x - ln.nx * 4); const yb = Math.round(y - ln.ny * 4);
+              if (xa >= 0 && ya >= 0 && xa < w && ya < h && xb >= 0 && yb >= 0 && xb < w && yb < h) { const ia = ya * w + xa; const ib = yb * w + xb; pol = Math.sign(by[ia] - by[ib]); const A = lr(ia); const B = lr(ib); const hr = Math.abs(A[0] - B[0]); const hb = Math.abs(A[1] - B[1]); if (hr < 0.07 && hb < 0.09) { if (pol > 0) sb = 1; else sa = 1; if (hr < 0.035 && hb < 0.045 && Math.abs(Math.log((by[ia] + 8) / (by[ib] + 8))) < 0.035) fl = 1; } } // same hue on both sides = could be a shadow edge (sa/sb = which side is the dark one); same brightness too = a printed line, not the end of the paper (fl)
+            }
+          }
+          ln.e[k + 1] = ln.e[k] + best; ln.p[k + 1] = ln.p[k] + pol; ln.sa[k + 1] = ln.sa[k] + sa; ln.sb[k + 1] = ln.sb[k] + sb; ln.fl[k + 1] = ln.fl[k] + fl;
+        }
+      }
+      const pos = (ln, p) => clampN(Math.round(-ln.ny * p[0] + ln.nx * p[1]) + dg, 0, 2 * dg + 1);
+      const part = (ln, arr, p, q) => { let i = pos(ln, p); let j = pos(ln, q); if (i > j) [i, j] = [j, i]; return j > i ? (ln[arr][j] - ln[arr][i]) / (j - i) : 0; };
+      const sup = (ln, p, q) => (ln.edge ? T.frame : part(ln, 'e', p, q)); // the picture's own border stands in for a side that runs out of the frame
+      const mix = (p, q, t) => [p[0] + (q[0] - p[0]) * t, p[1] + (q[1] - p[1]) * t];
+      let best = null; const full = w * h; const lim = 0.02;
+      const inside = (p) => p && p[0] > -lim * w && p[1] > -lim * h && p[0] < w * (1 + lim) && p[1] < h * (1 + lim);
+      const X = new Map(); for (const t of H) for (const v of Vv) if (t !== v) { const p = cross(t, v); if (inside(p)) X.set(t, (X.get(t) || new Map()).set(v, p)); }
+      for (const t of H) for (const bt of H) {
+        const Xt = X.get(t); const Xb = X.get(bt); if (t === bt || !Xt || !Xb || (t.edge && bt.edge)) continue; const yT = (t.c - t.nx * w / 2) / t.ny; const yB = (bt.c - bt.nx * w / 2) / bt.ny; if (yB - yT < h * 0.12) continue;
+        const cand = []; for (const v of Vv) { const p = Xt.get(v); const z = Xb.get(v); if (!p || !z) continue; const u = sup(v, p, z); if (u >= 0.12) cand.push([v, p, z, u]); } // sides with no real edge behind them drop out here
+        for (const [l, q0, q3, sl] of cand) for (const [rr, q1, q2, sr] of cand) {
+          if (l === rr || (t.edge || 0) + (bt.edge || 0) + (l.edge || 0) + (rr.edge || 0) > 2 || q1[0] - q0[0] < w * 0.1 || q2[0] - q3[0] < w * 0.1) continue;
+          let s0 = sup(t, q0, q1); if (s0 < 0.12) continue; let s2 = sup(bt, q3, q2); if (s2 < 0.12) continue; let sL = sl; let sR = sr; const ne = (t.edge || 0) + (bt.edge || 0) + (l.edge || 0) + (rr.edge || 0); if (ne > 1) { if (t.edge) s0 = T.frame2; if (bt.edge) s2 = T.frame2; if (l.edge) sL = T.frame2; if (rr.edge) sR = T.frame2; } const mn = Math.min(s0, s2, sL, sR); const cap = (s0 + s2 + sL + sR) / 4 * 1.25 + 0.05; if (best && Math.min(1, cap) * (1 + T.bright) < best.score) continue;
+          const q = [q0, q1, q2, q3]; const ar = quadArea(q) / full; if (ar < 0.08) continue;
+          let badQ = false; let angPen = 0; const Ls = q.map((p, i) => Math.hypot(q[(i + 1) % 4][0] - p[0], q[(i + 1) % 4][1] - p[1]));
+          for (let i = 0; i < 4 && !badQ; i++) { const p = q[i]; const n1 = q[(i + 1) % 4]; const p1 = q[(i + 3) % 4]; const cr = (n1[0] - p[0]) * (p1[1] - p[1]) - (n1[1] - p[1]) * (p1[0] - p[0]); const cs = Math.abs((n1[0] - p[0]) * (p1[0] - p[0]) + (n1[1] - p[1]) * (p1[1] - p[1])) / (Ls[i] * Ls[(i + 3) % 4] + 1e-6); if (cr <= 0 || cs > 0.62) badQ = true; angPen += cs; }
+          if (badQ) continue; const r1 = Math.min(Ls[0], Ls[2]) / Math.max(Ls[0], Ls[2]); const r2 = Math.min(Ls[1], Ls[3]) / Math.max(Ls[1], Ls[3]); if (r1 < 0.45 || r2 < 0.45) continue;
+          const sd = [t, rr, bt, l]; const S = [s0, sR, s2, sL]; let tot = 0; let per = 0; for (let i = 0; i < 4; i++) { tot += S[i] * Ls[i]; per += Ls[i]; }
+          const avg = tot / per; if (avg < 0.16) continue;
+          // both edges must reach each corner, and neither may run on past it (that would be a table edge, a tile or the sheet underneath)
+          let cor = 0; let run = 0; let runs = 0; let bright = 0; let shade = 0; let flat = 0; const cx = (q[0][0] + q[2][0]) / 2; const cy = (q[0][1] + q[2][1]) / 2;
+          for (let i = 0; i < 4; i++) {
+            const A = sd[(i + 3) % 4]; const B = sd[i]; const p = q[i]; const pa = q[(i + 3) % 4]; const pb = q[(i + 1) % 4]; const ca = sup(A, p, mix(p, pa, T.near)); const cb = sup(B, p, mix(p, pb, T.near)); cor += A.edge ? (B.edge ? T.frame2 : cb * T.fc) : B.edge ? ca * T.fc : Math.min(ca, cb);
+            for (const [ln, o] of [[A, pa], [B, pb]]) { if (ln.edge) continue; const e = mix(p, o, -0.13); if (e[0] < 2 || e[1] < 2 || e[0] > w - 3 || e[1] > h - 3) continue; run += part(ln, 'e', mix(p, o, -0.02), e); runs++; }
+            if (!B.edge) { const up = B.nx * cx + B.ny * cy - B.c > 0; bright += part(B, 'p', p, pb) * (up ? 1 : -1); shade += part(B, up ? 'sa' : 'sb', p, pb); flat += part(B, 'fl', p, pb); }
+          }
+          const base = avg * (1 - T.mn - T.cor) + mn * T.mn + (cor / 4) * T.cor;
+          const score = base * Math.pow(Math.min(ar, 0.9), T.area) * (1 - T.ext * (runs ? run / runs : 0)) * (1 - 0.1 * angPen) * (1 + (T.bright * bright) / 4) * (1 - (T.shade * shade) / 4) * (1 - (T.flat * flat) / 4);
+          if (!best || score > best.score) best = { score, q, base, ar, mn, shade: shade / 4, flat: flat / 4 };
+        }
+      }
+      const outLines = lines.map((l) => { const P = []; if (Math.abs(l.ny) > 1e-6) { P.push([0, l.c / l.ny], [w, (l.c - l.nx * w) / l.ny]); } if (Math.abs(l.nx) > 1e-6) { P.push([l.c / l.nx, 0], [(l.c - l.ny * h) / l.nx, h]); } const ok = P.filter((p) => p[0] >= -0.5 && p[1] >= -0.5 && p[0] <= w + 0.5 && p[1] <= h + 0.5); ok.sort((p, q) => p[0] + p[1] * 0.001 - q[0] - q[1] * 0.001); return ok.length > 1 ? [ok[0][0] / w, ok[0][1] / h, ok[ok.length - 1][0] / w, ok[ok.length - 1][1] / h] : null; }).filter(Boolean);
+      // already a clean page (screenshot, earlier scan)? Then the border is one even paper colour and the best shape is only printed lines on it: keep the whole picture
+      if (!live) {
+        const ring = []; const tint = []; for (let x = 3; x < w - 3; x += 2) for (const y of [3, h - 4]) { ring.push(by[y * w + x]); tint.push(Math.abs(bu[y * w + x]) + Math.abs(bv[y * w + x])); } for (let y = 3; y < h - 3; y += 2) for (const x of [3, w - 4]) { ring.push(by[y * w + x]); tint.push(Math.abs(bu[y * w + x]) + Math.abs(bv[y * w + x])); }
+        ring.sort((a, b) => a - b); tint.sort((a, b) => a - b); const at = (z, f) => z[Math.floor((z.length - 1) * f)]; const plain = at(ring, 0.5) > 150 && at(ring, 0.95) - at(ring, 0.05) < 14 && at(tint, 0.95) - at(tint, 0.05) < 10;
+        if (plain && (!best || best.flat > 0.12)) return { quad: [[0, 0], [1, 0], [1, 1], [0, 1]], conf: 0.9, lines: outLines };
+      }
+      if (!best) return { quad: null, conf: 0, lines: outLines };
+      return { quad: best.q.map((p) => [clampN(p[0] / w, 0, 1), clampN(p[1] / h, 0, 1)]), conf: clampN((best.base - 0.2) / 0.45, 0, 1) * clampN(0.55 + best.mn, 0, 1) * (1 - 0.5 * best.shade), lines: outLines };
+    }
+    // ---- sharpen the corner positions on a larger copy ----
+    function refine(px, w, h, quad) {
+      const [Y0, U0, V0] = planes(px, w, h); const Y = blur121(Y0, w, h, 2); const U = blur121(U0, w, h, 2); const V = blur121(V0, w, h, 2);
+      const q = quad.map((p) => [p[0] * w, p[1] * h]); const R = Math.max(5, Math.round(Math.max(w, h) * 0.009)); const sides = [];
+      const sm = (P, x, y) => { const x0 = clampN(Math.floor(x), 0, w - 2); const y0 = clampN(Math.floor(y), 0, h - 2); const fx = clampN(x - x0, 0, 1); const fy = clampN(y - y0, 0, 1); const i = y0 * w + x0; return (P[i] * (1 - fx) + P[i + 1] * fx) * (1 - fy) + (P[i + w] * (1 - fx) + P[i + w + 1] * fx) * fy; };
+      for (let s = 0; s < 4; s++) {
+        const a = q[s]; const b = q[(s + 1) % 4]; const len = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const ux = (b[0] - a[0]) / len; const uy = (b[1] - a[1]) / len; const nx = -uy; const ny = ux;
+        const orig = { nx, ny, c: a[0] * nx + a[1] * ny }; const nearFrame = (p, z) => p[0] < z || p[1] < z || p[0] > w - z || p[1] > h - z;
+        if (nearFrame(a, 3) && nearFrame(b, 3) && (Math.abs(ux) > 0.999 || Math.abs(uy) > 0.999)) { sides.push(orig); continue; }
+        const N = 72; const hit = [];
+        for (let i = 0; i < N; i++) {
+          const t = 0.04 + (0.92 * i) / (N - 1); const x = a[0] + (b[0] - a[0]) * t; const y = a[1] + (b[1] - a[1]) * t; let bm = 0; let bd = 0;
+          for (let d = -R; d <= R; d += 0.5) {
+            const xa = x + nx * (d + 1.5); const ya = y + ny * (d + 1.5); const xb = x + nx * (d - 1.5); const yb = y + ny * (d - 1.5); if (Math.min(xa, xb) < 0 || Math.min(ya, yb) < 0 || Math.max(xa, xb) > w - 1 || Math.max(ya, yb) > h - 1) continue;
+            const g = Math.max(Math.abs(sm(Y, xa, ya) - sm(Y, xb, yb)), Math.abs(sm(U, xa, ya) - sm(U, xb, yb)), Math.abs(sm(V, xa, ya) - sm(V, xb, yb))) * (1 - 0.35 * Math.abs(d) / R); if (g > bm) { bm = g; bd = d; }
+          }
+          if (bm > 2.5) hit.push([x + nx * bd, y + ny * bd]);
+        }
+        if (hit.length < N * 0.35) { sides.push(orig); continue; }
+        let bestIn = 0; let bl = null; // deterministic RANSAC over point pairs
+        for (let i = 0; i < hit.length; i += 2) for (let j = i + Math.floor(hit.length / 3); j < hit.length; j += 3) {
+          const p = hit[i]; const z = hit[j]; const l = Math.hypot(z[0] - p[0], z[1] - p[1]); if (l < len * 0.25) continue; const mx = -(z[1] - p[1]) / l; const my = (z[0] - p[0]) / l; if (mx * nx + my * ny < 0.995) continue; const c = p[0] * mx + p[1] * my; let k = 0; for (const o of hit) if (Math.abs(o[0] * mx + o[1] * my - c) < 1.6) k++; if (k > bestIn) { bestIn = k; bl = { nx: mx, ny: my, c }; }
+        }
+        if (!bl || bestIn < N * 0.3) { sides.push(orig); continue; }
+        const inl = hit.filter((o) => Math.abs(o[0] * bl.nx + o[1] * bl.ny - bl.c) < 1.8); let mx = 0; let my = 0; inl.forEach((o) => { mx += o[0]; my += o[1]; }); mx /= inl.length; my /= inl.length; let xx = 0; let yy = 0; let xy = 0; inl.forEach((o) => { const dx = o[0] - mx; const dy = o[1] - my; xx += dx * dx; yy += dy * dy; xy += dx * dy; });
+        const ang = 0.5 * Math.atan2(2 * xy, xx - yy); let fx = -Math.sin(ang); let fy = Math.cos(ang); if (fx * nx + fy * ny < 0) { fx = -fx; fy = -fy; } sides.push({ nx: fx, ny: fy, c: mx * fx + my * fy });
+      }
+      const out = [0, 1, 2, 3].map((i) => cross(sides[(i + 3) % 4], sides[i]) || q[i]);
+      if (out.some((p, i) => Math.hypot(p[0] - q[i][0], p[1] - q[i][1]) > R * 3)) return quad;
+      return out.map((p) => [clampN(p[0] / w, 0, 1), clampN(p[1] / h, 0, 1)]);
+    }
+    // ---- true width/height ratio of the sheet, assuming a normal phone lens ----
+    function aspect(quad, w, h) {
+      const f = 0.66 * Math.hypot(w, h); const P = quad.map((p) => [(p[0] - 0.5) * w, (p[1] - 0.5) * h]); const m1 = [...P[0], 1]; const m2 = [...P[1], 1]; const m3 = [...P[3], 1]; const m4 = [...P[2], 1];
+      const X = (a, b) => [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; const D = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2];
+      const side = () => { const l = (a, b) => Math.hypot(P[a][0] - P[b][0], P[a][1] - P[b][1]); return (l(0, 1) + l(3, 2)) / Math.max(1, l(0, 3) + l(1, 2)); };
+      const d2 = D(X(m2, m4), m3); const d3 = D(X(m3, m4), m2); if (Math.abs(d2) < 1e-6 || Math.abs(d3) < 1e-6) return side();
+      const k2 = D(X(m1, m4), m3) / d2; const k3 = D(X(m1, m4), m2) / d3; const n2 = [k2 * m2[0] - m1[0], k2 * m2[1] - m1[1], (k2 - 1) * f]; const n3 = [k3 * m3[0] - m1[0], k3 * m3[1] - m1[1], (k3 - 1) * f];
+      const r = Math.sqrt(D(n2, n2) / Math.max(1e-9, D(n3, n3))); const s = side(); return Number.isFinite(r) && r > s * 0.6 && r < s * 1.7 ? r : s;
+    }
+    // measured ratio, rounded to A4 or an ID card when it is that close
+    function fitRatio(quad, w, h) { const r = aspect(quad, w, h); for (const [t, tol] of [[Math.SQRT1_2, 0.055], [Math.SQRT2, 0.055], [1.5858, 0.035], [1 / 1.5858, 0.035]]) if (Math.abs(r / t - 1) < tol) return t; return clampN(r, 0.08, 12); }
+    // ---- straighten: quad (normalised) → W×H rectangle ----
+    function warp(px, w, h, quad, W, H) {
+      const q = quad.map((p) => [p[0] * (w - 1), p[1] * (h - 1)]); const [a, b, c, d] = q; const dx1 = b[0] - c[0]; const dx2 = d[0] - c[0]; const sx = a[0] - b[0] + c[0] - d[0]; const dy1 = b[1] - c[1]; const dy2 = d[1] - c[1]; const sy = a[1] - b[1] + c[1] - d[1];
+      const den = dx1 * dy2 - dx2 * dy1 || 1e-9; const g = (sx * dy2 - dx2 * sy) / den; const k = (dx1 * sy - sx * dy1) / den;
+      const A = b[0] - a[0] + g * b[0]; const B = d[0] - a[0] + k * d[0]; const C = a[0]; const D = b[1] - a[1] + g * b[1]; const E = d[1] - a[1] + k * d[1]; const F = a[1];
+      const out = new Uint8ClampedArray(W * H * 4); const step = Math.max(Math.hypot(a[0] - b[0], a[1] - b[1]) / W, Math.hypot(a[0] - d[0], a[1] - d[1]) / H, Math.hypot(b[0] - c[0], b[1] - c[1]) / H, Math.hypot(d[0] - c[0], d[1] - c[1]) / W); const ss = step > 1.35 ? 2 : 1; const inv = 1 / (ss * ss);
+      for (let y = 0; y < H; y++) for (let x = 0; x < W; x++) {
+        let R = 0; let G = 0; let L = 0;
+        for (let j = 0; j < ss; j++) for (let i = 0; i < ss; i++) {
+          const u = (x + (i + 0.5) / ss) / W; const v = (y + (j + 0.5) / ss) / H; const z = 1 / (g * u + k * v + 1); let X = (A * u + B * v + C) * z; let Yy = (D * u + E * v + F) * z;
+          X = X < 0 ? 0 : X > w - 1.001 ? w - 1.001 : X; Yy = Yy < 0 ? 0 : Yy > h - 1.001 ? h - 1.001 : Yy; const x0 = X | 0; const y0 = Yy | 0; const fx = X - x0; const fy = Yy - y0; const o = (y0 * w + x0) * 4; const o2 = o + w * 4; const w00 = (1 - fx) * (1 - fy); const w10 = fx * (1 - fy); const w01 = (1 - fx) * fy; const w11 = fx * fy;
+          R += px[o] * w00 + px[o + 4] * w10 + px[o2] * w01 + px[o2 + 4] * w11; G += px[o + 1] * w00 + px[o + 5] * w10 + px[o2 + 1] * w01 + px[o2 + 5] * w11; L += px[o + 2] * w00 + px[o + 6] * w10 + px[o2 + 2] * w01 + px[o2 + 6] * w11;
+        }
+        const o = (y * W + x) * 4; out[o] = R * inv; out[o + 1] = G * inv; out[o + 2] = L * inv; out[o + 3] = 255;
+      }
+      return out;
+    }
+    // ---- light map: what blank paper looks like at each spot (text removed, shadows kept) ----
+    function lightMap(px, W, H) {
+      const cs = Math.max(3, Math.round(Math.max(W, H) / 240)); const gw = Math.ceil(W / cs); const gh = Math.ceil(H / cs); const n = gw * gh; const R = new Float32Array(n); const G = new Float32Array(n); const B = new Float32Array(n);
+      for (let gy = 0; gy < gh; gy++) for (let gx = 0; gx < gw; gx++) {
+        const x1 = Math.min(W, (gx + 1) * cs); const y1 = Math.min(H, (gy + 1) * cs); let mx = 0;
+        for (let y = gy * cs; y < y1; y++) for (let x = gx * cs, o = (y * W + x) * 4; x < x1; x++, o += 4) { const l = px[o] * 77 + px[o + 1] * 150 + px[o + 2] * 29; if (l > mx) mx = l; }
+        const th = mx * 0.92; let r = 0; let g = 0; let b = 0; let k = 0;
+        for (let y = gy * cs; y < y1; y++) for (let x = gx * cs, o = (y * W + x) * 4; x < x1; x++, o += 4) { if (px[o] * 77 + px[o + 1] * 150 + px[o + 2] * 29 >= th) { r += px[o]; g += px[o + 1]; b += px[o + 2]; k++; } }
+        const i = gy * gw + gx; R[i] = r / k; G[i] = g / k; B[i] = b / k;
+      }
+      const c = [R, G, B].map((p) => closing(p, gw, gh, 4)); const lum = new Float32Array(n); for (let i = 0; i < n; i++) lum[i] = 0.299 * c[0][i] + 0.587 * c[1][i] + 0.114 * c[2][i];
+      const srt = (arr) => Float32Array.from(arr).sort(); const ls = srt(lum); const white = Math.max(40, ls[Math.floor(n * 0.92)]);
+      // blank-paper colour = the usual hue of the bright cells; big dark or strongly coloured blocks (photos, logos) are not paper
+      const rg = []; const bg = []; for (let i = 0; i < n; i++) if (lum[i] > white * 0.55) { rg.push(c[0][i] / (c[1][i] + 1)); bg.push(c[2][i] / (c[1][i] + 1)); } rg.sort((a, b) => a - b); bg.sort((a, b) => a - b); const mr = rg[rg.length >> 1] || 1; const mb = bg[bg.length >> 1] || 1;
+      const ok = new Float32Array(n); let good = 0; for (let i = 0; i < n; i++) { const a = Math.abs(Math.log((c[0][i] / (c[1][i] + 1) + 0.01) / mr)); const b = Math.abs(Math.log((c[2][i] / (c[1][i] + 1) + 0.01) / mb)); ok[i] = lum[i] > white * 0.24 && a < 0.2 && b < 0.26 ? 1 : 0; good += ok[i]; }
+      const paper = good / n;
+      if (paper > 0.12 && good < n) { // fill the non-paper blocks from the paper around them, coarse to fine
+        for (const p of c) {
+          const lv = [{ w: gw, h: gh, v: p.map((v, i) => v * ok[i]), k: ok.slice() }];
+          while (lv[lv.length - 1].w > 1 || lv[lv.length - 1].h > 1) { const a = lv[lv.length - 1]; const w2 = Math.ceil(a.w / 2); const h2 = Math.ceil(a.h / 2); const v = new Float32Array(w2 * h2); const k = new Float32Array(w2 * h2); for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const j = (y >> 1) * w2 + (x >> 1); v[j] += a.v[y * a.w + x]; k[j] += a.k[y * a.w + x]; } lv.push({ w: w2, h: h2, v, k }); }
+          for (let z = lv.length - 1; z >= 0; z--) { const a = lv[z]; const up = lv[z + 1]; a.o = new Float32Array(a.w * a.h); for (let y = 0; y < a.h; y++) for (let x = 0; x < a.w; x++) { const i = y * a.w + x; if (a.k[i] >= 0.99) a.o[i] = a.v[i] / a.k[i]; else { let u = 0; if (up) { const fx = clampN(x / 2 - 0.25, 0, up.w - 1); const fy = clampN(y / 2 - 0.25, 0, up.h - 1); const x0 = fx | 0; const y0 = fy | 0; const x2 = Math.min(up.w - 1, x0 + 1); const y2 = Math.min(up.h - 1, y0 + 1); const ax = fx - x0; const ay = fy - y0; u = (up.o[y0 * up.w + x0] * (1 - ax) + up.o[y0 * up.w + x2] * ax) * (1 - ay) + (up.o[y2 * up.w + x0] * (1 - ax) + up.o[y2 * up.w + x2] * ax) * ay; } a.o[i] = (a.v[i] + u * (1 - a.k[i])); } } }
+          for (let i = 0; i < n; i++) if (!ok[i]) p[i] = lv[0].o[i];
+        }
+      }
+      return { cs, gw, gh, c: c.map((p) => blur121(p, gw, gh, 2)), white, paper, tint: [mr, mb] };
+    }
+    // look: { f: 'clean' | 'photo' | 'gray' | 'bw' | 'none', shadow 0–100, bright −50…50, contrast −50…50 }
+    function enhance(px, W, H, look) {
+      const f = look.f; const br = (Number(look.bright) || 0) / 50; const ct = (Number(look.contrast) || 0) / 50; const out = new Uint8ClampedArray(W * H * 4);
+      const map = f === 'none' ? null : lightMap(px, W, H); const st = clampN((look.shadow == null ? 100 : Number(look.shadow)) / 100, 0, 1);
+      const N = 1280; const lut = new Uint8ClampedArray(N + 1); // index = value relative to blank paper ×1024
+      const bp = f === 'photo' || f === 'none' ? 0 : f === 'bw' ? 0.58 + ct * 0.13 + br * -0.1 : 0.12 + ct * 0.12; const wp = f === 'none' ? 1 : f === 'photo' ? 0.985 : f === 'bw' ? bp + 0.13 : 0.9 - ct * 0.06;
+      for (let i = 0; i <= N; i++) { let t = clampN((i / 1024 - bp) / (wp - bp), 0, 1); if (f !== 'bw') { t = Math.pow(t, Math.pow(2, -br * 0.9)); if (f === 'clean' || f === 'gray') t += 0.35 * (t * t * (3 - 2 * t) - t); const k = 1 + ct * 0.55; if (f === 'photo' || f === 'none') t = clampN((t - 0.5) * k + 0.5, 0, 1); } lut[i] = t * 255; }
+      if (f === 'none') { for (let i = 0; i < px.length; i += 4) { out[i] = lut[(px[i] * 1024 / 255) | 0]; out[i + 1] = lut[(px[i + 1] * 1024 / 255) | 0]; out[i + 2] = lut[(px[i + 2] * 1024 / 255) | 0]; out[i + 3] = 255; } return { px: out, paper: 1 }; }
+      const { cs, gw, gh, c, white, tint } = map; const flat = [white * tint[0], white, white * tint[1]]; const gs = 1 / (0.299 * tint[0] + 0.587 + 0.114 * tint[1]); flat[0] *= gs; flat[1] *= gs; flat[2] *= gs;
+      let gain = null;
+      if (f === 'photo') { // only lift slow brightness changes so faces, logos and colours keep their tones
+        const l = new Float32Array(gw * gh); for (let i = 0; i < l.length; i++) l[i] = 0.299 * c[0][i] + 0.587 * c[1][i] + 0.114 * c[2][i]; gain = boxBlur(l, gw, gh, Math.round(Math.max(gw, gh) / 9), 3); for (let i = 0; i < gain.length; i++) gain[i] = 1 / clampN(1 + (gain[i] / white - 1) * st * 0.85, 0.5, 1.02);
+      }
+      const row = new Float32Array(W * 3 * 3); const R3 = W * 3; const amount = f === 'photo' ? 0.25 : f === 'bw' ? 0.5 : 0.65;
+      const relRow = (y, off) => { // one row of pixel / blank-paper ratios
+        const fy = clampN((y + 0.5) / cs - 0.5, 0, gh - 1); const y0 = fy | 0; const y1 = Math.min(gh - 1, y0 + 1); const ay = fy - y0; let o = y * W * 4;
+        for (let x = 0, k = off; x < W; x++, o += 4, k += 3) {
+          const fx = clampN((x + 0.5) / cs - 0.5, 0, gw - 1); const x0 = fx | 0; const x1 = x0 + 1 < gw ? x0 + 1 : x0; const ax = fx - x0; const a = (1 - ax) * (1 - ay); const b = ax * (1 - ay); const d = (1 - ax) * ay; const e = ax * ay; const i0 = y0 * gw + x0; const i1 = y0 * gw + x1; const i2 = y1 * gw + x0; const i3 = y1 * gw + x1;
+          if (gain) { const g = (gain[i0] * a + gain[i1] * b + gain[i2] * d + gain[i3] * e) / Math.max(white, 150); row[k] = px[o] * g; row[k + 1] = px[o + 1] * g; row[k + 2] = px[o + 2] * g; continue; }
+          for (let z = 0; z < 3; z++) { const p = c[z]; const m = p[i0] * a + p[i1] * b + p[i2] * d + p[i3] * e; const l = flat[z] + (m - flat[z]) * st; row[k + z] = px[o + z] / (l < 18 ? 18 : l); }
+        }
+      };
+      relRow(0, R3); row.copyWithin(0, R3, R3 * 2); let prev = 0; let cur = R3; let next = R3 * 2;
+      for (let y = 0; y < H; y++) {
+        if (y < H - 1) relRow(y + 1, next); else row.copyWithin(next, cur, cur + R3);
+        for (let x = 0; x < W; x++) {
+          const k = x * 3; const l = x ? k - 3 : k; const r = x < W - 1 ? k + 3 : k; const o = (y * W + x) * 4; let a = row[cur + k]; let b = row[cur + k + 1]; let d = row[cur + k + 2];
+          const lum = 0.299 * a + 0.587 * b + 0.114 * d; const L4 = (q) => 0.299 * row[q] + 0.587 * row[q + 1] + 0.114 * row[q + 2]; const mean = (L4(prev + k) + L4(next + k) + L4(cur + l) + L4(cur + r)) * 0.25; const s = (lum - mean) * amount;
+          if (f === 'gray' || f === 'bw') { a = b = d = lum + s; } else { a += s; b += s; d += s; }
+          out[o] = lut[a <= 0 ? 0 : a >= 1.25 ? N : (a * 1024) | 0]; out[o + 1] = lut[b <= 0 ? 0 : b >= 1.25 ? N : (b * 1024) | 0]; out[o + 2] = lut[d <= 0 ? 0 : d >= 1.25 ? N : (d * 1024) | 0]; out[o + 3] = 255;
+        }
+        const t = prev; prev = cur; cur = next; next = t;
+      }
+      return { px: out, paper: map.paper };
+    }
+    return { detect, refine, aspect, fitRatio, warp, enhance };
+  }
+  // end scanCore
+  // Small command layer around scanCore, used by the worker and by the no-worker fallback. Keeps the photo being edited, so dragging a corner does not resend it.
+  function scanOps(core) {
+    let held = null;
+    return {
+      hold: (a) => { held = a; return { r: true }; },
+      detect: (a) => ({ r: core.detect(a.px, a.w, a.h, true) }),
+      find: (a) => { const d = core.detect(a.px, a.w, a.h, false); const quad = d.quad ? core.refine(a.px2, a.w2, a.h2, d.quad) : null; return { r: { quad, conf: d.conf, lines: d.lines, ratio: quad ? core.fitRatio(quad, a.w2, a.h2) : 0 } }; },
+      make: (a) => {
+        const s = a.px ? a : held; if (!s) return { r: null }; const ratio = core.fitRatio(a.quad, s.w, s.h); const L = (i, j) => Math.hypot((a.quad[i][0] - a.quad[j][0]) * s.w, (a.quad[i][1] - a.quad[j][1]) * s.h);
+        const long = Math.max(60, Math.min(a.max, Math.round(Math.max(L(0, 1), L(3, 2), L(0, 3), L(1, 2)) * 1.15))); const W = Math.max(24, Math.round(ratio >= 1 ? long : long * ratio)); const H = Math.max(24, Math.round(ratio >= 1 ? long / ratio : long));
+        const out = core.enhance(core.warp(s.px, s.w, s.h, a.quad, W, H), W, H, a.look); return { r: { px: out.px, W, H }, t: [out.px.buffer] };
+      }
+    };
+  }
+  let scW = null; let scLocal = null; let scSeq = 0; const scWait = new Map();
+  function scEngine() {
+    if (scW || scLocal) return;
+    try {
+      const code = `const ops = (${scanOps.toString()})((${scanCore.toString()})()); onmessage = (e) => { const { id, op, a } = e.data; try { const o = ops[op](a); postMessage({ id, r: o.r }, o.t || []); } catch (err) { postMessage({ id, err: String((err && err.message) || err) }); } };`;
+      const w = new Worker(URL.createObjectURL(new Blob([code], { type: 'application/javascript' })));
+      w.onmessage = (e) => { const j = scWait.get(e.data.id); if (!j) return; scWait.delete(e.data.id); if (e.data.err) j.rej(new Error(e.data.err)); else j.res(e.data.r); };
+      w.onerror = (e) => { console.warn('Scanner worker failed:', e.message); scW = null; scLocal = scanOps(scanCore()); scan.heldId = null; scWait.forEach((j) => j.rej(new Error('worker'))); scWait.clear(); };
+      scW = w;
+    } catch (err) { scLocal = scanOps(scanCore()); }
+  }
+  function scCall(op, a, transfer = []) {
+    scEngine(); if (scLocal) return new Promise((res, rej) => setTimeout(() => { try { res(scLocal[op](a).r); } catch (e) { rej(e); } }, 0));
+    return new Promise((res, rej) => { const id = ++scSeq; scWait.set(id, { res, rej }); scW.postMessage({ id, op, a }, transfer); });
+  }
+  const SC_LOOKS = [
+    { id: 'clean', th: 'เอกสาร', en: 'Document', dth: 'ลบเงา พื้นขาวสะอาด เก็บสีหมึกและตรายางไว้', den: 'Removes shadows, whitens the paper, keeps ink and stamp colours' },
+    { id: 'photo', th: 'บัตร / รูปถ่าย', en: 'Card / photo', dth: 'เก็บสีและรูปหน้าไว้ครบ ลดเงาแบบเบา เหมาะกับบัตรประชาชน', den: 'Keeps colours and faces, softens shadows. Best for ID cards' },
+    { id: 'gray', th: 'ขาวเทา', en: 'Grayscale', dth: 'ลบเงาและเปลี่ยนเป็นขาวเทา', den: 'Removes shadows, no colour' },
+    { id: 'bw', th: 'ขาวดำ', en: 'Black & white', dth: 'ตัวหนังสือดำบนพื้นขาว เหมือนถ่ายเอกสาร', den: 'Black text on white, like a photocopy' },
+    { id: 'none', th: 'ภาพเดิม', en: 'Original', dth: 'ตัดขอบและดึงให้ตรงเท่านั้น', den: 'Only cropped and straightened' }
+  ];
+  const scan = { open: false, step: 'camera', tab: 'crop', from: 'certify', pages: [], cur: 0, stream: null, starting: false, shooting: false, replace: null, look: null, live: null, misses: 0, liveBusy: false, timer: 0, reopen: false, pv: null, heldId: null, view: null, drag: null, corner: 0, busy: false, built: null, rev: 0, paper: 'auto', name: '', resume: false };
+  const scDirty = () => { scan.built = null; scan.rev++; }; // the finished PDF no longer matches the pages
+  const scPage = () => scan.pages[scan.cur] || null;
+  const scLook = (f) => ({ f, shadow: 100, bright: 0, contrast: 0 });
+  const FULL_QUAD = () => [[0, 0], [1, 0], [1, 1], [0, 1]];
+  const onBorder = (q) => q.filter((p, i) => { const n = q[(i + 1) % 4]; return [0, 1].some((k) => (p[k] < 0.012 && n[k] < 0.012) || (p[k] > 0.988 && n[k] > 0.988)); }).length;
+  const cutOff = (q) => { const n = onBorder(q); return n > 0 && n < 4; }; // some sides lie on the picture's border, so the paper was not fully in view (all four = the picture is the page)
+  const handheld = () => matchMedia('(pointer: coarse)').matches;
+  // shrink in halves so small text does not turn into noise
+  function scShrink(src, max) {
+    let w = src.videoWidth || src.naturalWidth || src.width; let h = src.videoHeight || src.naturalHeight || src.height; const k = Math.min(1, max / Math.max(w, h)); const W = Math.max(1, Math.round(w * k)); const H = Math.max(1, Math.round(h * k)); let cur = src;
+    for (;;) { const last = w <= W * 2; const nw = last ? W : Math.round(w / 2); const nh = last ? H : Math.round(h / 2); const c = mkCanvas(nw, nh); const x = c.getContext('2d', { willReadFrequently: last && max <= 1400 }); x.imageSmoothingQuality = 'high'; x.drawImage(cur, 0, 0, nw, nh); if (cur !== src) cur.width = 0; cur = c; w = nw; h = nh; if (last) return c; }
+  }
+  const scPixels = (c) => c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+  async function scDecode(blob) { const url = URL.createObjectURL(blob); try { return await loadImg(url); } finally { setTimeout(() => URL.revokeObjectURL(url), 1000); } }
+
+  // ---- pages ----
+  async function scanAdd(src) {
+    const full = scShrink(src, 3400); const mid = scShrink(full, 1400); const low = scShrink(mid, 400);
+    const a = { px: scPixels(low), w: low.width, h: low.height, px2: scPixels(mid), w2: mid.width, h2: mid.height };
+    const f = await scCall('find', a, [a.px.buffer, a.px2.buffer]); const seen = f.quad && f.conf >= 0.3; const cut = seen && cutOff(f.quad);
+    const card = seen && (Math.abs(f.ratio / 1.586 - 1) < 0.07 || Math.abs(f.ratio * 1.586 - 1) < 0.02); // the shape of an ID or bank card: keep its colours
+    const p = { id: uid('sc'), blob: new Promise((res, rej) => full.toBlob((b) => { full.width = 0; if (b) res(b); else rej(new Error('photo')); }, 'image/jpeg', 0.93)), // a promise: browsers delay this while live video is running, and nothing on screen needs it yet
+      w: full.width, h: full.height, rot: 0, quad: seen ? f.quad : FULL_QUAD(), auto: seen ? f.quad : null, unsure: !seen || cut || f.conf < 0.55, cut, lines: f.lines || [], look: { ...(scan.look || scLook(card ? 'photo' : 'clean')) }, thumb: null };
+    p.mid = mid; p.blob.catch(() => {}).finally(() => { p.mid = null; }); low.width = 0; // the screen uses the smaller copy until the photo is saved
+    const at = scan.replace ? scan.pages.findIndex((x) => x.id === scan.replace) : -1; scan.replace = null;
+    if (at >= 0) scan.pages.splice(at, 1, p); else scan.pages.push(p);
+    scan.cur = at >= 0 ? at : scan.pages.length - 1; scan.pv = { id: p.id, c: mid }; scan.heldId = null; scDirty();
+    await scRefresh(); return p;
+  }
+  async function scPreview(p) {
+    if (scan.pv && scan.pv.id === p.id) return scan.pv.c;
+    const c = p.mid || scShrink(await scDecode(await p.blob), 1400); if (scPage() === p) scan.pv = { id: p.id, c }; return c;
+  }
+  let scJob = null; let scAgain = false;
+  function scRefresh() { // only the newest state is worth drawing
+    if (scJob) { scAgain = true; return scJob; }
+    scJob = (async () => {
+      do {
+        scAgain = false; const p = scPage(); if (!p) break;
+        try {
+          if (scan.heldId !== p.id) { const c = await scPreview(p); const px = scPixels(c); scan.heldId = p.id; await scCall('hold', { px, w: c.width, h: c.height }, [px.buffer]); }
+          const r = await scCall('make', { quad: p.quad, max: 1150, look: p.look }); if (!r) { scan.heldId = null; scAgain = true; continue; }
+          const c = mkCanvas(r.W, r.H); c.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0); p.thumb = scShrink(c, 170);
+          if (scPage() === p) { scan.out = c; scLayoutOut(); } scThumb(p);
+        } catch (err) { console.warn('Scan preview:', err); if (String(err.message) === 'worker') scAgain = true; else scan.heldId = null; }
+      } while (scAgain);
+    })().finally(() => { scJob = null; });
+    return scJob;
+  }
+  const scChanged = () => { scDirty(); scRefresh(); };
+  async function scanAddFiles(list) {
+    const files = Array.from(list || []); const imgs = files.filter((f) => String(f.type).startsWith('image/') || /\.(jpe?g|png|webp|heic|heif)$/i.test(f.name || ''));
+    if (!imgs.length) { if (files.length) toast(L('หน้าสแกนรับเฉพาะรูปถ่าย ไฟล์ PDF ให้เปิดที่หน้ารับรองหรือแก้ไข PDF', 'The scanner takes photos. Open PDFs in Certify or Edit PDF.'), { ms: 4000 }); return; }
+    camStop(); const first = scan.replace ? -1 : scan.pages.length; let done = 0;
+    for (const f of imgs) {
+      if (!scan.open) break; $('#scNoCam').hidden = true; $('#scan').dataset.cam = 'busy'; scTip(L(`กำลังหาขอบกระดาษ ${done + 1}/${imgs.length}…`, `Finding the edges ${done + 1}/${imgs.length}…`));
+      try { await scanAdd(await scDecode(f)); done++; } catch (err) { console.warn(err); toast(L(`เปิดรูป ${f.name} ไม่ได้ ลองบันทึกเป็น JPG ก่อน`, `Couldn't open ${f.name}. Try saving it as JPG.`), { ms: 4000 }); }
+    }
+    scTip(''); if (!scan.open) return; if (!done && !scan.pages.length) { scanStep('camera'); return; } if (first >= 0 && done) scan.cur = first; scan.tab = 'crop'; scanStep('review');
+  }
+
+  // ---- camera ----
+  function scTip(msg, ok = false) { const t = $('#scTip'); if (t.textContent !== msg) t.textContent = msg; t.classList.toggle('ok', ok); }
+  function camPanel(kind) {
+    const denied = kind === 'NotAllowedError' || kind === 'SecurityError'; $('#scNoCam').hidden = false; $('#scan').dataset.cam = 'panel'; scTip('');
+    $('#scNoTitle').textContent = kind === 'desktop' ? L('เลือกรูปถ่ายเอกสาร', 'Choose photos of your document') : denied ? L('ยังไม่ได้อนุญาตให้ใช้กล้อง', 'Camera access is off') : L('เปิดกล้องในแอปไม่ได้', 'Couldn’t open the camera here');
+    $('#scNoText').textContent = kind === 'desktop' ? L('เลือกหลายรูปพร้อมกันหรือลากมาวางได้ แอปจะหาขอบกระดาษและลบเงาให้', 'Pick several at once or drop them here. The app finds the paper and removes shadows.') : denied ? L('อนุญาตกล้องให้เว็บนี้ในการตั้งค่าเบราว์เซอร์ หรือใช้ปุ่มด้านล่างแทนได้', 'Allow the camera for this site in your browser settings, or use the buttons below.') : L('ใช้แอปกล้องของเครื่อง หรือเลือกรูปที่ถ่ายไว้แล้วแทนได้', 'Use your camera app or pick photos you already took.');
+    $('#btnSysCam').hidden = !handheld(); $('#btnWebcam').hidden = !navigator.mediaDevices?.getUserMedia; $('#btnWebcam span').textContent = kind === 'desktop' ? L('ใช้กล้องของคอม', 'Use this computer’s camera') : L('ลองเปิดกล้องอีกครั้ง', 'Try the camera again');
+  }
+  async function camStart() {
+    if (scan.stream || scan.starting) return; if (!navigator.mediaDevices?.getUserMedia) { camPanel('none'); return; }
+    scan.starting = true; $('#scNoCam').hidden = true; $('#scan').dataset.cam = 'live'; $('#btnShutter').disabled = true; scTip(L('กำลังเปิดกล้อง…', 'Opening the camera…'));
+    try {
+      const s = await navigator.mediaDevices.getUserMedia({ audio: false, video: { facingMode: { ideal: 'environment' }, width: { ideal: 3840 }, height: { ideal: 2160 } } });
+      if (!scan.open || scan.step !== 'camera') { s.getTracks().forEach((t) => t.stop()); return; }
+      scan.stream = s; const v = $('#scVideo'); v.srcObject = s; await v.play().catch(() => {}); const tr = s.getVideoTracks()[0];
+      tr.addEventListener('ended', () => { if (scan.stream === s) { camStop(); if (scan.open && scan.step === 'camera' && !document.hidden) camStart(); } });
+      let caps = {}; try { caps = tr.getCapabilities ? tr.getCapabilities() : {}; } catch (e) { /* not supported */ } $('#btnTorch').hidden = !caps.torch; $('#btnTorch').setAttribute('aria-pressed', 'false');
+      $('#btnShutter').disabled = false; scan.live = null; scan.misses = 0; scTip(L('จัดกระดาษให้อยู่ในกรอบ', 'Fit the page in the frame')); camLoop();
+    } catch (err) { console.warn('Camera:', err); if (scan.open && scan.step === 'camera') camPanel(err && err.name); }
+    finally { scan.starting = false; }
+  }
+  function camStop() {
+    clearTimeout(scan.timer); if (scan.stream) { const s = scan.stream; scan.stream = null; s.getTracks().forEach((t) => t.stop()); } const v = $('#scVideo'); if (v.srcObject) v.srcObject = null;
+    $('#btnShutter').disabled = true; $('#btnTorch').hidden = true; scan.live = null; const c = $('#scLive'); c.width = 1; c.height = 1;
+  }
+  function camLoop() { // look for the paper several times a second and outline it on the live picture
+    clearTimeout(scan.timer); if (!scan.stream || scan.step !== 'camera') return; const v = $('#scVideo');
+    if (!scan.liveBusy && !scan.shooting && v.readyState >= 2 && v.videoWidth && !document.hidden) {
+      scan.liveBusy = true; const k = 320 / Math.max(v.videoWidth, v.videoHeight); const c = camLoop.c || (camLoop.c = mkCanvas(1, 1)); const w = Math.round(v.videoWidth * k); const h = Math.round(v.videoHeight * k); if (c.width !== w || c.height !== h) { c.width = w; c.height = h; }
+      const x = c.getContext('2d', { willReadFrequently: true }); x.imageSmoothingQuality = 'high'; x.drawImage(v, 0, 0, w, h); const px = x.getImageData(0, 0, w, h).data;
+      scCall('detect', { px, w, h }, [px.buffer]).then((d) => {
+        if (!scan.stream) return; const good = d.quad && d.conf >= 0.5;
+        if (good) { const o = scan.live; const near = o && Math.max(...o.map((p, i) => Math.hypot(p[0] - d.quad[i][0], p[1] - d.quad[i][1]))) < 0.09; scan.live = near ? o.map((p, i) => [(p[0] + d.quad[i][0]) / 2, (p[1] + d.quad[i][1]) / 2]) : d.quad; scan.misses = 0; } else if (++scan.misses > 3) scan.live = null;
+        const q = scan.live; const area = q ? Math.abs(q.reduce((s, p, i) => { const n = q[(i + 1) % 4]; return s + p[0] * n[1] - n[0] * p[1]; }, 0)) / 2 : 0;
+        const cut = q && cutOff(q); if (!scan.shooting) scTip(q ? (cut ? L('กระดาษล้นจอ ถอยออกให้เห็นครบทุกมุม', 'Move back until all four corners show') : area < 0.2 ? L('ขยับเข้าใกล้อีกนิด', 'Move a little closer') : L('พบขอบกระดาษแล้ว กดถ่ายได้เลย', 'Found the page. Take the photo.')) : L('ให้เห็นกระดาษครบทุกมุม บนพื้นที่สีต่างจากกระดาษ', 'Show all four corners, on a surface of a different colour'), !!q && !cut && area >= 0.2);
+        drawLive();
+      }).catch(() => {}).finally(() => { scan.liveBusy = false; });
+    }
+    scan.timer = setTimeout(camLoop, 130);
+  }
+  function drawLive() {
+    const v = $('#scVideo'); const c = $('#scLive'); const r = $('#scCam').getBoundingClientRect(); const d = Math.min(window.devicePixelRatio || 1, 2); const W = Math.round(r.width * d); const H = Math.round(r.height * d); if (c.width !== W || c.height !== H) { c.width = W; c.height = H; }
+    const x = c.getContext('2d'); x.clearRect(0, 0, W, H); if (!scan.live || !v.videoWidth) return; const k = Math.min(W / v.videoWidth, H / v.videoHeight); const ox = (W - v.videoWidth * k) / 2; const oy = (H - v.videoHeight * k) / 2;
+    x.beginPath(); scan.live.forEach((p, i) => x[i ? 'lineTo' : 'moveTo'](ox + p[0] * v.videoWidth * k, oy + p[1] * v.videoHeight * k)); x.closePath(); x.fillStyle = 'rgba(56, 196, 142, .2)'; x.fill(); x.lineWidth = 3 * d; x.lineJoin = 'round'; x.strokeStyle = '#38c48e'; x.stroke();
+  }
+  async function camFrame() {
+    const v = $('#scVideo'); const w = v.videoWidth; const h = v.videoHeight; const tr = scan.stream.getVideoTracks()[0];
+    if (Math.max(w, h) < 2500 && window.ImageCapture) { // low-resolution video: ask the camera for a real photo
+      try { const b = await Promise.race([new ImageCapture(tr).takePhoto(), sleep(5000).then(() => { throw new Error('timeout'); })]); const im = await scDecode(b); if (Math.max(im.naturalWidth, im.naturalHeight) > Math.max(w, h)) return im; } catch (e) { console.warn('takePhoto:', e && e.message); }
+    }
+    const c = mkCanvas(w, h); c.getContext('2d').drawImage(v, 0, 0); return c;
+  }
+  async function camShoot() {
+    if (scan.shooting || !scan.stream) return; scan.shooting = true; $('#btnShutter').disabled = true; const again = !!scan.replace;
+    const f = $('#scFlash'); f.classList.remove('on'); void f.offsetWidth; f.classList.add('on'); navigator.vibrate?.(18); scTip(L('กำลังตัดขอบและลบเงา…', 'Cropping and removing shadows…'));
+    try {
+      const p = await scanAdd(await camFrame()); if (!scan.open) return; if (again) { scan.tab = 'crop'; scanStep('review'); return; }
+      scRender(); if (p.unsure) toast(p.cut ? L('กระดาษล้นขอบภาพ ลองถอยออกแล้วถ่ายใหม่', 'Part of the page is outside the photo. Step back and retake it.') : L('หน้านี้หาขอบได้ไม่ชัด กด “ถัดไป” เพื่อปรับมุมเอง', 'The edges are unclear on this page. Tap Next to adjust.'), { ms: 4500, action: L('ถ่ายใหม่', 'Retake'), onAction: () => { if (scan.open && scan.pages.includes(p)) { scan.replace = p.id; if (scan.step === 'camera') scRender(); else scanStep('camera'); } } });
+    } catch (err) { console.error(err); toast(L('ถ่ายภาพไม่สำเร็จ ลองอีกครั้ง', 'That photo didn’t work. Try again.')); }
+    finally { scan.shooting = false; if (scan.stream) $('#btnShutter').disabled = false; }
+  }
+
+  // ---- screens ----
+  function openScan(from) {
+    if (isLocked) return; scan.open = true; scan.from = from || (st.view === 'edit-pdf' ? 'edit-pdf' : 'certify'); closeNav(); $('#scan').classList.add('open');
+    try { if (!history.state || !history.state.scan) history.pushState({ scan: 1 }, ''); } catch (e) { /* file:// */ } // the phone's Back button closes the scanner instead of the app
+    scCall('detect', { px: new Uint8ClampedArray(160 * 120 * 4), w: 160, h: 120 }).catch(() => {}); // wake the engine so the first page is not slow
+    scanStep(scan.pages.length ? 'review' : 'camera');
+  }
+  function closeScan(quiet = false) {
+    if (!scan.open) return; scan.open = false; scan.replace = null; camStop(); closeModal('#scanModal'); $('#scan').classList.remove('open');
+    if (!quiet && scan.pages.length) toast(L(`เก็บภาพสแกน ${scan.pages.length} หน้าไว้ให้ กดสแกนเอกสารเพื่อทำต่อ`, `${scan.pages.length} scanned page(s) kept. Open the scanner to continue.`), { ms: 4000 });
+  }
+  function scanStep(step, webcam = false) {
+    scan.step = step; $('#scan').dataset.step = step;
+    if (step === 'camera') { if (handheld() || webcam) camStart(); else camPanel('desktop'); } else { camStop(); scan.cur = clamp(scan.cur, 0, scan.pages.length - 1); }
+    scRender(); if (step === 'review') { scSelect(scan.cur); }
+  }
+  function scRender() {
+    const n = scan.pages.length; const cam = scan.step === 'camera'; const p = scPage(); $('#scan').dataset.tab = scan.tab;
+    $('#scSub').textContent = cam ? (scan.replace ? L('ถ่ายหน้านี้ใหม่', 'Retaking this page') : n ? L(`ถ่ายแล้ว ${n} หน้า`, `${n} page(s) taken`) : L('ภาพอยู่ในเครื่องนี้เท่านั้น', 'Photos stay on this device')) : L(`หน้า ${scan.cur + 1} จาก ${n}`, `Page ${scan.cur + 1} of ${n}`);
+    const nx = $('#btnScNext'); nx.disabled = !n; nx.querySelector('span').textContent = cam ? L('ถัดไป', 'Next') : L('ใช้งานต่อ', 'Use it');
+    const last = $('#scLast'); const lp = scan.pages[n - 1]; last.hidden = !lp; if (lp) { last.querySelector('span').textContent = L(`ดู ${n} หน้า`, `See ${n} page(s)`); const c = last.querySelector('canvas'); if (lp.thumb) { c.width = lp.thumb.width; c.height = lp.thumb.height; c.getContext('2d').drawImage(lp.thumb, 0, 0); } }
+    $('#scCrop').setAttribute('aria-label', L('ขอบกระดาษ ลากมุมหรือเส้นเพื่อปรับ หรือกด 1 ถึง 4 เลือกมุมแล้วใช้ปุ่มลูกศรเลื่อน', 'Paper edges. Drag a corner or side, or press 1 to 4 to choose a corner and use the arrow keys.')); $('#scOut').setAttribute('aria-label', L('ภาพหลังปรับแล้ว', 'Finished page')); $('#scStrip').setAttribute('aria-label', L('หน้าที่สแกน', 'Scanned pages'));
+    $$('.sc-tabs button').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.id === scan.tab))); if (cam || !p) return;
+    $('#scWarn').hidden = !p.unsure; $('#scWarn span').textContent = p.cut ? L('กระดาษล้นขอบภาพ ถ่ายใหม่ให้เห็นครบ หรือลากมุมเอง', 'The page runs out of the photo. Retake it or drag the corners.') : L('หาขอบได้ไม่ชัด ลากมุมให้ตรงขอบกระดาษ', 'The edges are not clear here. Drag the corners to fit.'); $('#btnLookAll').hidden = n < 2;
+    $('#scLooks').innerHTML = SC_LOOKS.map((k) => `<button class="chip" type="button" data-action="scan-look" data-id="${k.id}" aria-pressed="${k.id === p.look.f}">${L(k.th, k.en)}</button>`).join('');
+    const k = SC_LOOKS.find((z) => z.id === p.look.f); $('#scLookHint').textContent = L(k.dth, k.den); $('#scShadowRow').hidden = p.look.f === 'none';
+    $$('[data-sc-adj]').forEach((el) => { const v = p.look[el.dataset.scAdj]; el.value = v; setRangeFill(el); el.nextElementSibling.textContent = el.dataset.scAdj === 'shadow' ? `${v}%` : `${v > 0 ? '+' : ''}${v}`; });
+    $('#scStrip').innerHTML = `<div class="thumbs">${scan.pages.map((q, i) => `<button class="thumb${i === scan.cur ? ' active' : ''}" type="button" data-action="scan-go" data-id="${q.id}" aria-label="${L('หน้า', 'Page')} ${i + 1}"><canvas width="1" height="1"></canvas><span class="tn">${i + 1}</span>${q.unsure ? '<i class="td"></i>' : ''}</button>`).join('')}</div><button class="strip-add" type="button" data-action="scan-more" aria-label="${L('ถ่ายหน้าต่อไป', 'Add a page')}">${ic('plus')}</button>`;
+    scan.pages.forEach(scThumb); $('#scStrip .thumb.active')?.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  function scThumb(p) { const b = $(`#scStrip .thumb[data-id="${p.id}"] canvas`); if (!b || !p.thumb) return; b.width = p.thumb.width; b.height = p.thumb.height; b.getContext('2d').drawImage(p.thumb, 0, 0); }
+  async function scSelect(i) {
+    scan.cur = clamp(i, 0, Math.max(0, scan.pages.length - 1)); const p = scPage(); if (!p) return; scan.drag = null; scan.corner = 0; scan.out = null; $('#scOut').style.visibility = 'hidden'; if (!scan.pv || scan.pv.id !== p.id) $('#scCrop').width = 1; scRender();
+    try { await scPreview(p); } catch (err) { console.warn(err); return; } if (scPage() !== p || scan.step !== 'review') return; drawCrop(); scRefresh();
+  }
+  function scLayoutOut() {
+    const v = $('#scOutView'); const c = $('#scOut'); if (!scan.out || !v.clientWidth) return; const k = Math.min((v.clientWidth - 28) / scan.out.width, (v.clientHeight - 28) / scan.out.height); const d = Math.min(window.devicePixelRatio || 1, 2); const w = Math.max(10, scan.out.width * k); const h = Math.max(10, scan.out.height * k);
+    c.width = Math.round(Math.min(w * d, scan.out.width)); c.height = Math.round(c.width * h / w); c.style.width = `${w}px`; c.style.height = `${h}px`; c.style.visibility = ''; const x = c.getContext('2d'); x.imageSmoothingQuality = 'high'; x.drawImage(scan.out, 0, 0, c.width, c.height);
+  }
+  const scLayout = () => { if (!scan.open) return; if (scan.step === 'review') { drawCrop(); scLayoutOut(); } else drawLive(); };
+
+  // ---- edges editor: photo with a draggable outline ----
+  const rotPt = (x, y, r) => (r === 90 ? [1 - y, x] : r === 180 ? [1 - x, 1 - y] : r === 270 ? [y, 1 - x] : [x, y]);
+  const cropXY = (p) => { const V = scan.view; const [u, v] = rotPt(p[0], p[1], V.rot); return [V.x + u * V.w, V.y + v * V.h]; };
+  const cropInv = (x, y) => { const V = scan.view; return rotPt(clamp((x - V.x) / V.w, 0, 1), clamp((y - V.y) / V.h, 0, 1), (360 - V.rot) % 360); };
+  function drawCrop() {
+    const p = scPage(); const box = $('#scCropView'); const W = box.clientWidth; const H = box.clientHeight; if (!p || !W || !H || !scan.pv || scan.pv.id !== p.id) return; const img = scan.pv.c;
+    const d = Math.min(window.devicePixelRatio || 1, 2); const c = $('#scCrop'); if (c.width !== Math.round(W * d) || c.height !== Math.round(H * d)) { c.width = Math.round(W * d); c.height = Math.round(H * d); c.style.width = `${W}px`; c.style.height = `${H}px`; }
+    const sw = p.rot % 180 !== 0; const iw = sw ? img.height : img.width; const ih = sw ? img.width : img.height; const k = Math.min((W - 40) / iw, (H - 40) / ih); scan.view = { x: (W - iw * k) / 2, y: (H - ih * k) / 2, w: iw * k, h: ih * k, rot: p.rot, k };
+    const x = c.getContext('2d'); x.setTransform(d, 0, 0, d, 0, 0); x.clearRect(0, 0, W, H); x.save(); x.translate(W / 2, H / 2); x.rotate((p.rot * Math.PI) / 180); x.drawImage(img, (-img.width * k) / 2, (-img.height * k) / 2, img.width * k, img.height * k); x.restore();
+    const q = p.quad.map(cropXY); const path = () => { x.beginPath(); q.forEach((z, i) => x[i ? 'lineTo' : 'moveTo'](z[0], z[1])); x.closePath(); };
+    path(); x.rect(scan.view.x, scan.view.y, scan.view.w, scan.view.h); x.fillStyle = 'rgba(8, 11, 18, .52)'; x.fill('evenodd');
+    const snap = scan.drag && scan.drag.snap; const col = snap ? '#38c48e' : '#4f7dff'; path(); x.lineWidth = 2.5; x.lineJoin = 'round'; x.strokeStyle = col; x.stroke();
+    q.forEach((a, i) => { const b = q[(i + 1) % 4]; const m = [(a[0] + b[0]) / 2, (a[1] + b[1]) / 2]; const g = Math.atan2(b[1] - a[1], b[0] - a[0]); x.save(); x.translate(m[0], m[1]); x.rotate(g); x.fillStyle = '#ffffff'; x.strokeStyle = col; x.lineWidth = 2; x.beginPath(); if (x.roundRect) x.roundRect(-15, -4.5, 30, 9, 4.5); else x.rect(-15, -4.5, 30, 9); x.fill(); x.stroke(); x.restore(); });
+    q.forEach((a, i) => { x.beginPath(); x.arc(a[0], a[1], 10, 0, Math.PI * 2); x.fillStyle = document.activeElement === c && i === scan.corner ? col : '#ffffff'; x.fill(); x.lineWidth = 3; x.strokeStyle = col; x.stroke(); });
+    drawLoupe();
+  }
+  function drawLoupe() { // magnifier: shows what is under the finger
+    const g = scan.drag; const l = $('#scLoupe'); l.hidden = !g; if (!g) return; const p = scPage(); const q = p.quad.map(cropXY); const at = g.kind === 'corner' ? q[g.i] : [(q[g.i][0] + q[(g.i + 1) % 4][0]) / 2, (q[g.i][1] + q[(g.i + 1) % 4][1]) / 2];
+    const s = l.clientWidth || 118; const d = Math.min(window.devicePixelRatio || 1, 2); l.width = Math.round(s * d); l.height = Math.round(s * d); const left = at[0] > $('#scCropView').clientWidth / 2; l.style.left = left ? '10px' : 'auto'; l.style.right = left ? 'auto' : '10px';
+    const x = l.getContext('2d'); const V = scan.view; const img = scan.pv.c; const z = 2.6; x.fillStyle = '#171b23'; x.fillRect(0, 0, l.width, l.height); x.setTransform(d * z, 0, 0, d * z, (s / 2 - at[0] * z) * d, (s / 2 - at[1] * z) * d);
+    x.save(); x.translate(V.x + V.w / 2, V.y + V.h / 2); x.rotate((p.rot * Math.PI) / 180); x.drawImage(img, (-img.width * V.k) / 2, (-img.height * V.k) / 2, img.width * V.k, img.height * V.k); x.restore();
+    x.beginPath(); q.forEach((a, i) => x[i ? 'lineTo' : 'moveTo'](a[0], a[1])); x.closePath(); x.lineWidth = 1.4 / z * 1.4; x.strokeStyle = g.snap ? '#38c48e' : '#4f7dff'; x.stroke(); x.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const lineOf = (a, b) => { const l = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; const nx = -(b[1] - a[1]) / l; const ny = (b[0] - a[0]) / l; return { nx, ny, c: a[0] * nx + a[1] * ny }; };
+  const meet = (a, b) => { const d = a.nx * b.ny - a.ny * b.nx; return Math.abs(d) < 1e-5 ? null : [(a.c * b.ny - b.c * a.ny) / d, (a.nx * b.c - b.nx * a.c) / d]; };
+  const parallel = (a, b, deg) => Math.abs(a.nx * b.nx + a.ny * b.ny) > Math.cos((deg * Math.PI) / 180);
+  function cropApply(q) { // q in screen pixels; refuse shapes that fold over or collapse
+    const V = scan.view; for (let i = 0; i < 4; i++) { const a = q[i]; const b = q[(i + 1) % 4]; const z = q[(i + 2) % 4]; if (!Number.isFinite(a[0] + a[1]) || (b[0] - a[0]) * (z[1] - b[1]) - (b[1] - a[1]) * (z[0] - b[0]) < 60 || Math.hypot(b[0] - a[0], b[1] - a[1]) < Math.min(V.w, V.h) * 0.07) return false; }
+    const p = scPage(); p.quad = q.map((z) => cropInv(z[0], z[1])); return true;
+  }
+  function cropMove(x, y) {
+    const g = scan.drag; const p = scPage(); const q = p.quad.map(cropXY); const near = handheld() ? 13 : 9; const lines = g.lines; g.snap = false;
+    if (g.kind === 'corner') {
+      const t = [x + g.dx, y + g.dy]; const A = lineOf(q[(g.i + 3) % 4], t); const B = lineOf(t, q[(g.i + 1) % 4]); let best = near; let hit = null;
+      for (const a of lines) { if (!parallel(a, A, 14)) continue; for (const b of lines) { if (!parallel(b, B, 14)) continue; const m = meet(a, b); if (!m) continue; const e = Math.hypot(m[0] - t[0], m[1] - t[1]); if (e < best) { best = e; hit = m; } } }
+      if (hit) g.snap = true; q[g.i] = hit || t; cropApply(q); return;
+    }
+    const i = g.i; const j = (i + 1) % 4; const s = g.q; const L0 = lineOf(s[i], s[j]); const off = (x - g.x) * L0.nx + (y - g.y) * L0.ny; let ln = { ...L0, c: L0.c + off }; const pr = lineOf(s[(i + 3) % 4], s[i]); const nx = lineOf(s[j], s[(j + 1) % 4]);
+    const e1 = meet(ln, pr); const e2 = meet(ln, nx); if (!e1 || !e2) return; let best = near; for (const a of lines) { if (!parallel(a, ln, 7)) continue; const e = Math.max(Math.abs(a.nx * e1[0] + a.ny * e1[1] - a.c), Math.abs(a.nx * e2[0] + a.ny * e2[1] - a.c)); if (e < best) { best = e; ln = a; g.snap = true; } }
+    const r = s.map((z) => z.slice()); r[i] = meet(ln, pr); r[j] = meet(ln, nx); if (r[i] && r[j]) cropApply(r);
+  }
+  function setupScan() {
+    const c = $('#scCrop'); const pt = (e) => { const r = c.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+    c.addEventListener('pointerdown', (e) => {
+      const p = scPage(); if (!p || !scan.view || e.button > 0 || scan.drag) return; const [x, y] = pt(e); const q = p.quad.map(cropXY); const reach = e.pointerType === 'mouse' ? 18 : 36; let g = null; let best = reach;
+      q.forEach((a, i) => { const d = Math.hypot(a[0] - x, a[1] - y); if (d < best) { best = d; g = { kind: 'corner', i, dx: a[0] - x, dy: a[1] - y }; } });
+      if (!g) { best = reach; q.forEach((a, i) => { const b = q[(i + 1) % 4]; const l = lineOf(a, b); const len = Math.hypot(b[0] - a[0], b[1] - a[1]); const t = ((x - a[0]) * (b[0] - a[0]) + (y - a[1]) * (b[1] - a[1])) / (len * len); const d = Math.abs(l.nx * x + l.ny * y - l.c); if (t > 0.04 && t < 0.96 && d < best) { best = d; g = { kind: 'side', i, x, y, q }; } }); }
+      if (!g) return; e.preventDefault(); c.focus({ preventScroll: true }); g.id = e.pointerId; g.lines = p.lines.map((l) => lineOf(cropXY([l[0], l[1]]), cropXY([l[2], l[3]]))); if (g.kind === 'corner') scan.corner = g.i; scan.drag = g; try { c.setPointerCapture(e.pointerId); } catch (err) { /* synthetic */ } drawCrop();
+    });
+    const live = rafThrottle(() => { if (!scan.drag) return; drawCrop(); if ($('#scOutView').clientWidth) scRefresh(); });
+    c.addEventListener('pointermove', (e) => { const g = scan.drag; if (!g || e.pointerId !== g.id) return; const was = g.snap; const [x, y] = pt(e); cropMove(x, y); if (g.snap && !was) navigator.vibrate?.(8); live(); });
+    const up = (e) => { if (!scan.drag || e.pointerId !== scan.drag.id) return; scan.drag = null; const p = scPage(); if (p && p.unsure) { p.unsure = false; scRender(); } drawCrop(); scChanged(); };
+    c.addEventListener('pointerup', up); c.addEventListener('pointercancel', up); c.addEventListener('focus', drawCrop); c.addEventListener('blur', drawCrop);
+    c.addEventListener('keydown', (e) => {
+      const p = scPage(); if (!p || !scan.view) return; if (/^[1-4]$/.test(e.key)) { scan.corner = Number(e.key) - 1; drawCrop(); return; } const s = e.shiftKey ? 10 : 1; const m = { ArrowLeft: [-s, 0], ArrowRight: [s, 0], ArrowUp: [0, -s], ArrowDown: [0, s] }[e.key]; if (!m) return;
+      e.preventDefault(); const q = p.quad.map(cropXY); q[scan.corner] = [q[scan.corner][0] + m[0], q[scan.corner][1] + m[1]]; if (cropApply(q)) { p.unsure = false; $('#scWarn').hidden = true; drawCrop(); scChanged(); }
+    });
+    $$('[data-sc-adj]').forEach((el) => el.addEventListener('input', () => { const p = scPage(); if (!p) return; const k = el.dataset.scAdj; const v = Number(el.value); p.look[k] = v; setRangeFill(el); el.nextElementSibling.textContent = k === 'shadow' ? `${v}%` : `${v > 0 ? '+' : ''}${v}`; scChanged(); }));
+    $('#inScanName').addEventListener('input', (e) => { scan.name = e.target.value; }); $('#selScanPaper').addEventListener('change', (e) => { scan.paper = e.target.value; scDirty(); });
+    $('#scanInput').addEventListener('change', (e) => { filePickerActive = false; const f = [...e.target.files]; e.target.value = ''; scanAddFiles(f); });
+    window.addEventListener('popstate', () => { if (!scan.open) return; if ($('#scanModal').classList.contains('open')) closeModal('#scanModal'); else closeScan(); });
+    document.addEventListener('visibilitychange', () => { // never leave the camera running behind another app
+      if (document.hidden) { if (scan.stream) { camStop(); scan.resume = true; } } else if (scan.resume) { scan.resume = false; if (scan.open && scan.step === 'camera' && $('#scNoCam').hidden) camStart(); }
+    });
+    if (window.ResizeObserver) { const o = new ResizeObserver(rafThrottle(scLayout)); o.observe($('#scCropView')); o.observe($('#scOutView')); o.observe($('#scCam')); }
+  }
+  async function scanAct(act, id) {
+    const p = scPage();
+    switch (act) {
+      case 'scan-open': openScan(); break;
+      case 'scan-close': closeScan(); break;
+      case 'scan-pick': $('#scanInput').click(); break;
+      case 'scan-syscam': $('#camInput').click(); break;
+      case 'scan-webcam': camStart(); break;
+      case 'scan-shoot': camShoot(); break;
+      case 'scan-torch': { const tr = scan.stream && scan.stream.getVideoTracks()[0]; if (!tr) break; const on = $('#btnTorch').getAttribute('aria-pressed') !== 'true'; try { await tr.applyConstraints({ advanced: [{ torch: on }] }); $('#btnTorch').setAttribute('aria-pressed', String(on)); } catch (e) { toast(L('เปิดไฟฉายไม่ได้', 'The torch isn’t available')); } break; }
+      case 'scan-next': if (!scan.pages.length || scan.shooting) break; if (scan.step === 'camera') { scan.replace = null; scan.tab = 'crop'; const bad = scan.pages.findIndex((x) => x.unsure); scan.cur = bad >= 0 ? bad : 0; scanStep('review'); } else openScanModal(); break;
+      case 'scan-more': scanStep('camera'); break;
+      case 'scan-go': { const i = scan.pages.findIndex((x) => x.id === id); if (i >= 0) scSelect(i); break; }
+      case 'scan-tab': scan.tab = id; scRender(); requestAnimationFrame(scLayout); break;
+      case 'scan-auto': if (!p) break; if (!p.auto) { toast(L('หาขอบในภาพนี้ไม่พบ ลากมุมเองได้เลย', 'No clear edges in this photo. Drag the corners instead.')); break; } { let q = p.auto; for (let r = 0; r < p.rot; r += 90) q = [q[3], q[0], q[1], q[2]]; p.quad = q.map((z) => z.slice()); } drawCrop(); scChanged(); break;
+      case 'scan-full': if (!p) break; { let q = FULL_QUAD(); for (let r = 0; r < p.rot; r += 90) q = [q[3], q[0], q[1], q[2]]; p.quad = q; } p.unsure = false; scRender(); drawCrop(); scChanged(); break;
+      case 'scan-rotate': if (!p) break; p.rot = (p.rot + 90) % 360; p.quad = [p.quad[3], p.quad[0], p.quad[1], p.quad[2]]; drawCrop(); scChanged(); break;
+      case 'scan-retake': if (!p) break; scan.replace = p.id; scanStep('camera'); break;
+      case 'scan-delete': { if (!p) break; const i = scan.cur; scan.pages.splice(i, 1); scDirty(); if (!scan.pages.length) scanStep('camera'); else scSelect(Math.min(i, scan.pages.length - 1)); toast(L(`ลบหน้า ${i + 1} แล้ว`, `Page ${i + 1} deleted`), { action: L('เลิกทำ', 'Undo'), ms: 5000, onAction: () => { scan.pages.splice(i, 0, p); scan.cur = i; scDirty(); if (scan.open) scanStep('review'); } }); break; }
+      case 'scan-look': if (!p) break; p.look = { ...p.look, f: id }; scRender(); scChanged(); break;
+      case 'scan-look-reset': if (!p) break; p.look = scLook(p.look.f); scRender(); scChanged(); break;
+      case 'scan-look-all': if (!p) break; scan.look = { ...p.look }; scan.pages.forEach((x) => { x.look = { ...p.look }; }); scDirty(); scRender(); scAllThumbs(); toast(L('ใช้แสงและสีนี้กับทุกหน้าแล้ว', 'Applied to every page')); break;
+      case 'scan-modal-close': closeModal('#scanModal'); break;
+      case 'scan-dest': scanFinish(id); break;
+      default: break;
+    }
+  }
+  async function scAllThumbs() { // refresh the small pictures of the other pages in the background
+    for (const p of scan.pages.slice()) {
+      if (p === scPage()) continue; try { const c = scShrink(await scDecode(await p.blob), 420); const px = scPixels(c); const look = { ...p.look }; const r = await scCall('make', { px, w: c.width, h: c.height, quad: p.quad, max: 300, look }, [px.buffer]); if (JSON.stringify(look) !== JSON.stringify(p.look)) continue; const o = mkCanvas(r.W, r.H); o.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0); p.thumb = scShrink(o, 170); scThumb(p); } catch (e) { console.warn(e); }
+    }
+    scRefresh();
+  }
+
+  // ---- PDF ----
+  const scanDefaultName = () => { const d = new Date(); const z = (n) => String(n).padStart(2, '0'); return `${L('สแกน', 'scan')}_${d.getFullYear() + (lang === 'en' ? 0 : 543)}${z(d.getMonth() + 1)}${z(d.getDate())}_${z(d.getHours())}${z(d.getMinutes())}`; };
+  function openScanModal() {
+    if (!scan.name) scan.name = scanDefaultName(); $('#inScanName').value = scan.name; $('#selScanPaper').value = scan.paper; const bad = scan.pages.filter((p) => p.unsure).length;
+    $('#scanModalSub').textContent = `${scan.pages.length} ${L('หน้า', 'page(s)')}${bad ? ` · ${L(`${bad} หน้ายังไม่ได้ตรวจขอบ`, `${bad} with unchecked edges`)}` : ''}`; scanDestinations(); $('#scanProg').hidden = true; openModal('#scanModal');
+    try { if (history.state && history.state.scan === 1) history.pushState({ scan: 2 }, ''); } catch (e) { /* file:// */ } // Back closes this sheet first, then the scanner
+  }
+  function scanDestinations(saved = null) {
+    const D = [{ id: 'certify', icon: 'stamp', t: L('ไปรับรองสำเนา / ลงชื่อ', 'Certify or sign it'), s: L('เปิดต่อในหน้ารับรองสำเนาทันที', 'Opens straight in Certify') }, { id: 'edit-pdf', icon: 'fileedit', t: L('ไปแก้ไข PDF', 'Open in Edit PDF'), s: L('รวมไฟล์ จัดเรียงหน้า วาด หรือเบลอ', 'Merge, reorder, draw or blur') }]; if (scan.from === 'edit-pdf') D.reverse();
+    if (folderSupported()) D.push({ id: 'folder', icon: saved ? 'check' : 'cloud', t: saved ? L('บันทึกลงโฟลเดอร์แล้ว', 'Saved to your folder') : L('บันทึกลงโฟลเดอร์ OneDrive', 'Save to your OneDrive folder'), s: saved ? saved.join(', ') : folder.handle ? L(`โฟลเดอร์ที่ล็อกไว้: ${folder.handle.name}`, `Locked folder: ${folder.handle.name}`) : L('เลือกโฟลเดอร์ครั้งเดียว แล้วแอปจะจำไว้', 'Choose a folder once; the app remembers it') });
+    D.push({ id: 'share', icon: 'share', t: folderSupported() ? L('แชร์ / ดาวน์โหลด PDF', 'Share or download the PDF') : L('แชร์ / บันทึก PDF (OneDrive, LINE, อีเมล)', 'Share or save the PDF (OneDrive, LINE, email)'), s: L('ส่งออกเป็นไฟล์ PDF ได้เลย', 'Get the PDF file itself') });
+    $('#scanDest').innerHTML = D.map((d, i) => `<button type="button" class="${i ? '' : 'main'}" data-action="scan-dest" data-id="${d.id}"${scan.busy ? ' disabled' : ''}>${ic(d.icon)}<span class="row-text"><b>${esc(d.t)}</b><small>${esc(d.s)}</small></span></button>`).join('');
+  }
+  async function scanBuild() { // full-resolution pass over every page; kept until something changes
+    let name = sanitize(scan.name).replace(/\.pdf$/i, ''); if (!name) name = scanDefaultName(); name += '.pdf'; const total = scan.pages.length; if (scan.built) return { ...scan.built, name };
+    const { PDFDocument } = PDFLib; const doc = await PDFDocument.create(); const rev = scan.rev; $('#scanProg').hidden = false; $('#scanBar').style.width = '0%';
+    for (const [i, p] of scan.pages.slice().entries()) {
+      $('#scanProgText').textContent = L(`กำลังทำหน้า ${i + 1} จาก ${total}`, `Working on page ${i + 1} of ${total}`);
+      const im = await scDecode(await p.blob); const c = mkCanvas(im.naturalWidth, im.naturalHeight); c.getContext('2d', { willReadFrequently: true }).drawImage(im, 0, 0); const px = scPixels(c); const w = c.width; const h = c.height; c.width = 0;
+      const r = await scCall('make', { px, w, h, quad: p.quad, max: 2339, look: { ...p.look } }, [px.buffer]); const o = mkCanvas(r.W, r.H); o.getContext('2d').putImageData(new ImageData(r.px, r.W, r.H), 0, 0);
+      const jpg = await doc.embedJpg(await canvasToBytes(o, 'image/jpeg', 0.85)); o.width = 0; const land = r.W > r.H; const A = land ? [841.89, 595.28] : [595.28, 841.89]; const same = Math.abs(r.W / r.H / (A[0] / A[1]) - 1) < 0.01;
+      if (same) doc.addPage(A).drawImage(jpg, { x: 0, y: 0, width: A[0], height: A[1] });
+      else if (scan.paper === 'a4') { const P = [595.28, 841.89]; const card = Math.abs(Math.max(r.W, r.H) / Math.min(r.W, r.H) / 1.5858 - 1) < 0.01; const k = card ? 340 / Math.max(r.W, r.H) : Math.min((P[0] - 56) / r.W, (P[1] - 56) / r.H); /* cards: about 12 cm wide, easy to read and still leaves room to sign */ doc.addPage(P).drawImage(jpg, { x: (P[0] - r.W * k) / 2, y: (P[1] - r.H * k) / 2, width: r.W * k, height: r.H * k }); }
+      else { const k = Math.min(A[0] / r.W, A[1] / r.H); doc.addPage([r.W * k, r.H * k]).drawImage(jpg, { x: 0, y: 0, width: r.W * k, height: r.H * k }); }
+      $('#scanBar').style.width = `${Math.round(((i + 1) / total) * 100)}%`; await sleep(4);
+    }
+    const built = { bytes: await doc.save(), pages: total }; if (rev === scan.rev) scan.built = built; $('#scanProg').hidden = true; return { ...built, name };
+  }
+  async function scanFinish(dest) {
+    if (scan.busy || !scan.pages.length) return; if (dest === 'folder' && !(await folderReady())) { scanDestinations(); return; } // the browser asks for permission only right after a click
+    scan.busy = true; scanDestinations(); let out = null; let saved = null;
+    try { out = await scanBuild(); if (dest === 'folder') saved = await folderSave([out]); }
+    catch (err) { console.error(err); $('#scanProg').hidden = true; toast(L(`สร้าง PDF ไม่สำเร็จ: ${err.message || err}`, `Couldn't create the PDF: ${err.message || err}`), { ms: 5000 }); }
+    finally { scan.busy = false; scanDestinations(saved); }
+    if (!out || dest === 'folder' || isLocked || !$('#scanModal').classList.contains('open')) return; // closed meanwhile = cancelled
+    if (dest === 'share') { openShare([out], 'TrueCopy_scan', L('เอกสารสแกน', 'Scanned document')); return; }
+    try {
+      const f = await openPdfBytes(new Uint8Array(out.bytes), out.name); const kept = { pages: scan.pages, name: scan.name, built: scan.built, cur: scan.cur }; scanReset(); closeScan(true);
+      if (dest === 'edit-pdf') { edPush(); f.pages.forEach((p, i) => ed.items.push(edItem(p, f.name, i + 1))); location.hash = '#edit-pdf'; renderBoard(); }
+      else { st.files.push(f); st.activeId = f.pages[0].id; invalidateOutputs(); location.hash = '#certify'; renderCertifyAll(); }
+      toast(L(`เพิ่ม ${f.name} แล้ว (${f.pages.length} หน้า)`, `Added ${f.name} (${f.pages.length} pages)`), { ms: 7000, action: L('กลับไปแก้สแกน', 'Back to scan'), onAction: () => {
+        if (dest === 'edit-pdf') { ed.items = ed.items.filter((it) => !f.pages.includes(it.page)); ed.sel.clear(); ed.result = null; renderBoard(); } else { st.files = st.files.filter((x) => x !== f); if (!st.files.some((x) => x.pages.some((p) => p.id === st.activeId))) st.activeId = allPages()[0]?.id || null; invalidateOutputs(); renderCertifyAll(); }
+        Object.assign(scan, kept); scan.pv = null; scan.heldId = null; openScan(dest);
+      } });
+    } catch (err) { console.error(err); toast(L('ส่งไฟล์ไม่สำเร็จ', 'Could not send the file')); }
+  }
+  function scanReset() { Object.assign(scan, { pages: [], cur: 0, name: '', built: null, pv: null, heldId: null, out: null, look: null, replace: null, tab: 'crop' }); scan.rev++; $('#scStrip').innerHTML = ''; $('#scOut').style.visibility = 'hidden'; $('#scCrop').width = 1; }
+
+  // ======================================================================
   // 13. Signature pad + upload
   // ======================================================================
   const pad = { strokes: [], cur: null };
@@ -3570,6 +4394,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   function lockAppNow(reason = { key: 'manual' }, targetView = null) {
     clearTimeout(idleTimer); idleTimer = null;
     $$('.modal.open').forEach((m) => m.classList.remove('open')); $('#annot').classList.remove('open');
+    if (scan.open) { scan.reopen = true; closeScan(true); }
     vaultKey = null; sigs = []; stampCache.clear(); tintCache.clear();
     const pv = $('#pv'); if (pv.width) pv.getContext('2d').clearRect(0, 0, pv.width, pv.height);
     $('#sigRow').innerHTML = ''; $('#sigGrid').innerHTML = '';
@@ -3610,14 +4435,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     renderSigRow(); renderTplChips(); renderRecent(); renderFontCards(); renderNavCounts(); syncControls(); renderCertifyAll();
     if (st.view === 'library') renderLibrary(); if (st.view === 'history') renderHistory(); if (st.view === 'preferences') renderPrefs();
     if (!hist.stack.length) commitHistory();
-    resetIdleTimer();
+    resetIdleTimer(); if (scan.reopen) { scan.reopen = false; openScan(scan.from); }
   }
   function wipeLocalSensitiveData(wipeSecurity = false) {
     clearTimeout(idleTimer); idleTimer = null; vaultKey = null; sigs = []; templates = []; historyList = []; st.files = []; st.activeId = null; st.generated = null; st.signPages = null;
     defaultTplId = null; activeTplId = null; S = { ...DEFAULTS }; stampCache.clear(); tintCache.clear();
     [KEYS.sigs, KEYS.tpls, KEYS.hist, KEYS.defTpl, KEYS.settings].forEach((k) => ls.del(k));
     if (wipeSecurity) { [KEYS.sec, KEYS.lockout].forEach((k) => ls.del(k)); sec = loadSecurityConfig(); }
-    ed.items = []; ed.sel.clear(); ed.undo = []; ed.result = null;
+    ed.items = []; ed.sel.clear(); ed.undo = []; ed.result = null; scan.reopen = false; scanReset(); folderForget();
     renderCertifyAll(); renderSigRow(); renderTplChips(); renderRecent(); renderNavCounts();
   }
   async function tryUnlockWithPin(pinInput) {
@@ -3706,7 +4531,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     $('#btnLockNowPrefs').hidden = !on;
     setBi($('#navAccountLabel'), signed ? 'ซิงก์แล้ว' : 'ยังไม่เข้าสู่ระบบ', signed ? 'Synced' : 'Not signed in');
     $('#installRow').hidden = !deferredInstall;
-    renderSkinGrid(); applyTheme();
+    renderFolderRow(); renderSkinGrid(); applyTheme();
   }
 
   // ======================================================================
@@ -3748,9 +4573,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   ];
   let shareCtx = null;
   const canShareFiles = (files) => { try { return typeof navigator.share === 'function' && typeof navigator.canShare === 'function' && navigator.canShare({ files }); } catch (e) { return false; } };
-  function openShare(outputs, zipPrefix = 'TrueCopy') {
+  function openShare(outputs, zipPrefix = 'TrueCopy', plain = '') { // plain: message for files that are not certified or signed
     if (!outputs || !outputs.length) return; const line = resolvedLine();
-    shareCtx = { outputs, zipPrefix, msg: isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง${line ? ` (${line})` : ''}`, `Certified true copy${line ? ` (${line})` : ''}`) };
+    shareCtx = { outputs, zipPrefix, plain, msg: plain || (isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง${line ? ` (${line})` : ''}`, `Certified true copy${line ? ` (${line})` : ''}`)) };
     renderSharePick(); openModal('#shareModal');
   }
   const shareSummary = () => { const o = shareCtx.outputs; const b = o.reduce((a, x) => a + x.bytes.length, 0); return o.length === 1 ? `${o[0].name} · ${fmtBytes(b)}` : `${o.length} ${L('ไฟล์', 'files')} · ${fmtBytes(b)}`; };
@@ -3762,12 +4587,14 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     const native = canShareFiles(shareCtx.outputs.map((o) => new File([o.bytes], o.name, { type: 'application/pdf' })));
     $('#shareBody').innerHTML = `<div class="share-grid">${order.map((t) => `<button class="share-t" type="button" data-action="share-to" data-id="${t.id}"><span class="share-ico ${t.cls}">${ic(t.icon)}</span><span>${L(t.th, t.en)}</span>${t.id === ui.shareLast ? `<span class="badge badge-accent">${L('ล่าสุด', 'Last')}</span>` : ''}</button>`).join('')}</div>
       <div class="field"><label class="label" for="shareMsg">${L('ข้อความที่ส่งไปพร้อมไฟล์', 'Message sent with the file')}</label><textarea class="textarea" id="shareMsg" rows="2">${esc(shareCtx.msg)}</textarea></div>
+      ${folderSupported() ? `<p class="hint">${folder.handle ? L(`OneDrive: บันทึกลงโฟลเดอร์ “${esc(folder.handle.name)}” ที่ล็อกไว้ทันที`, `OneDrive: saves straight to your locked folder “${esc(folder.handle.name)}”`) : L('OneDrive: ครั้งแรกให้เลือกโฟลเดอร์ แล้วแอปจะจำไว้', 'OneDrive: choose a folder the first time; the app remembers it')}</p>` : ''}
       <p class="hint">${native ? L('เมนูแชร์ของเครื่องจะเปิดขึ้นพร้อมแนบไฟล์ PDF ไว้แล้ว แตะแอปที่ต้องการ (LINE, อีเมล, OneDrive ฯลฯ)', 'Your device’s share menu opens with the PDF attached. Tap the app you want (LINE, email, OneDrive…).') : L('เบราว์เซอร์นี้ส่งไฟล์เข้าแอปโดยตรงไม่ได้ ระบบจะดาวน์โหลดไฟล์ให้ แล้วแนบเองใน LINE อีเมล หรือ OneDrive', 'This browser can’t hand files to apps directly. The file downloads so you can attach it in LINE, email or OneDrive.')}</p>`;
     shareFoot('');
   }
   async function shareTo(target) {
     const m = $('#shareMsg'); if (m) shareCtx.msg = m.value; ui.shareLast = target; saveUi();
     const outs = shareCtx.outputs;
+    if (target === 'onedrive' && folderSupported()) { if ((await folderReady()) && (await folderSave(outs))) closeModal('#shareModal'); else if ($('#shareModal').classList.contains('open')) renderSharePick(); return; }
     if (target === 'save') { if (outs.length === 1) downloadOutput(outs[0]); else await downloadZip(outs, shareCtx.zipPrefix); closeModal('#shareModal'); toast(L('ดาวน์โหลดไฟล์แล้ว', 'Downloaded')); return; }
     const files = outs.map((o) => new File([o.bytes], o.name, { type: 'application/pdf' }));
     if (canShareFiles(files)) {
@@ -3777,7 +4604,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       finally { setTimeout(() => { filePickerActive = false; }, 1200); }
     }
     if (outs.length === 1) downloadOutput(outs[0]); else await downloadZip(outs, shareCtx.zipPrefix);
-    const subject = encodeURIComponent(isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง (${S.org || 'TrueCopy'})`, `Certified true copy (${S.org || 'TrueCopy'})`));
+    const subject = encodeURIComponent(shareCtx.plain ? shareCtx.plain : isSign() ? L('เอกสารที่ลงชื่อแล้ว', 'Signed document') : L(`เอกสารรับรองสำเนาถูกต้อง (${S.org || 'TrueCopy'})`, `Certified true copy (${S.org || 'TrueCopy'})`));
     const body = encodeURIComponent(`${shareCtx.msg}\n${L('(แนบไฟล์ PDF ที่ดาวน์โหลดไว้)', '(attach the downloaded PDF)')}`);
     const t = SHARE_TARGETS.find((x) => x.id === target);
     shareHead('download', L('ดาวน์โหลดไฟล์แล้ว', 'File downloaded'), shareSummary());
@@ -3785,6 +4612,47 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       <p style="font-size:14px;color:var(--text-2)">${L(`ลากไฟล์จากโฟลเดอร์ดาวน์โหลดไปวางใน ${t.th} (เช่น LINE บนคอมพิวเตอร์ หรือหน้าเว็บ OneDrive) หรือแนบในอีเมลได้เลย`, `Drag the file from Downloads into ${t.en} (e.g. LINE desktop or the OneDrive website), or attach it to an email.`)}</p>
       ${target === 'mail' ? `<a class="btn btn-soft" href="mailto:?subject=${subject}&body=${body}" target="_blank" rel="noopener">${ic('mail', 'i-sm')}<span>${L('เปิดโปรแกรมอีเมล', 'Open your email app')}</span></a>` : ''}`;
     shareFoot(`<button class="btn" type="button" data-action="share-back">${L('แชร์ที่อื่นอีก', 'Share elsewhere')}</button><button class="btn btn-primary" type="button" data-action="share-close">${L('เสร็จ', 'Done')}</button>`);
+  }
+
+  // ======================================================================
+  // 15c. Locked save folder (computers with Chrome / Edge): pick the synced OneDrive folder once, then save straight into it
+  // ======================================================================
+  const folder = { handle: null };
+  const folderSupported = () => typeof window.showDirectoryPicker === 'function' && !/Android|iPhone|iPad|iPod/i.test(navigator.userAgent);
+  const fileDb = (mode, fn) => new Promise((res, rej) => { // a folder handle can only be remembered in IndexedDB, not localStorage
+    const o = indexedDB.open('truecopy_files_v1', 1); o.onupgradeneeded = () => o.result.createObjectStore('kv'); o.onerror = () => rej(o.error);
+    o.onsuccess = () => { const tx = o.result.transaction('kv', mode); const q = fn(tx.objectStore('kv')); tx.oncomplete = () => { o.result.close(); res(q.result); }; tx.onerror = () => { o.result.close(); rej(tx.error); }; };
+  });
+  async function folderLoad() { if (!folderSupported()) return; try { folder.handle = (await fileDb('readonly', (s) => s.get('folder'))) || null; } catch (e) { console.warn('Save folder:', e); } if (st.view === 'preferences') renderFolderRow(); }
+  async function folderPick() {
+    filePickerActive = true;
+    try { const h = await window.showDirectoryPicker({ id: 'truecopy', mode: 'readwrite' }); folder.handle = h; await fileDb('readwrite', (s) => s.put(h, 'folder')).catch((e) => console.warn(e)); renderFolderRow(); toast(L(`ล็อกโฟลเดอร์ “${h.name}” แล้ว`, `Folder “${h.name}” is locked in`)); return true; }
+    catch (err) { if (!err || err.name !== 'AbortError') toast(L('เปิดโฟลเดอร์นี้ไม่ได้ ลองเลือกโฟลเดอร์ย่อยแทน', 'That folder can’t be used. Try a subfolder.'), { ms: 4000 }); return false; }
+    finally { filePickerActive = false; }
+  }
+  async function folderReady() {
+    if (!folder.handle) return folderPick(); const o = { mode: 'readwrite' };
+    try { if ((await folder.handle.queryPermission(o)) === 'granted' || (await folder.handle.requestPermission(o)) === 'granted') return true; } catch (e) { console.warn(e); }
+    toast(L('ยังไม่ได้อนุญาตให้บันทึกลงโฟลเดอร์นี้', 'Saving to this folder wasn’t allowed')); return false;
+  }
+  async function folderSave(outs) { // never replaces an existing file: adds (2), (3)…
+    const h = folder.handle; const names = [];
+    try {
+      for (const f of outs) {
+        let n = f.name; for (let k = 2; ; k++) { try { await h.getFileHandle(n); } catch (e) { if (e && e.name === 'NotFoundError') break; if (!e || e.name !== 'TypeMismatchError') throw e; } n = f.name.replace(/(\.[^.]+)?$/, ` (${k})$1`); }
+        const w = await (await h.getFileHandle(n, { create: true })).createWritable(); await w.write(f.bytes); await w.close(); names.push(n);
+      }
+      toast(L(`บันทึก ${names.length} ไฟล์ลง “${h.name}” แล้ว`, `Saved ${names.length} file(s) to “${h.name}”`), { ms: 3500 }); return names;
+    } catch (err) {
+      console.warn('Save folder:', err); const gone = err && err.name === 'NotFoundError';
+      toast(gone ? L(`ไม่พบโฟลเดอร์ “${h.name}” อาจถูกย้ายหรือลบ`, `“${h.name}” wasn’t found. It may have been moved or deleted.`) : L('บันทึกลงโฟลเดอร์ไม่สำเร็จ ลองอีกครั้งหรือดาวน์โหลดแทน', 'Couldn’t save to the folder. Try again or download instead.'), { ms: 7000, ...(gone ? { action: L('เลือกใหม่', 'Choose again'), onAction: () => folderPick() } : {}) }); return null;
+    }
+  }
+  function folderForget() { folder.handle = null; if (folderSupported()) fileDb('readwrite', (s) => s.delete('folder')).catch(() => {}); }
+  function renderFolderRow() {
+    const ok = folderSupported(); const h = folder.handle; $('#folderBtns').hidden = !ok; $('#btnFolderForget').hidden = !h;
+    $('#folderSub').textContent = !ok ? L('ใช้ได้บนคอมด้วย Chrome หรือ Edge ส่วนมือถือให้กดแชร์ แล้วเลือก OneDrive', 'Works on computers with Chrome or Edge. On phones, use Share and pick OneDrive.') : h ? L(`ล็อกไว้ที่ “${h.name}”`, `Locked to “${h.name}”`) : L('เลือกโฟลเดอร์ OneDrive ที่ซิงก์ในเครื่องนี้ครั้งเดียว ไฟล์จะถูกบันทึกที่นั่นทุกครั้ง', 'Choose your synced OneDrive folder once. Files are saved there every time.');
+    $('#btnFolderPick span').textContent = h ? L('เปลี่ยนโฟลเดอร์', 'Change folder') : L('เลือกโฟลเดอร์', 'Choose folder');
   }
 
   // ======================================================================
@@ -3811,7 +4679,8 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       case 'toggle-theme': theme = isDark() ? 'light' : 'dark'; ls.set(KEYS.theme, theme); applyTheme(); break;
       case 'lock-now': closeNav(); if (!hasPin()) { toast(L('ตั้ง PIN ก่อนจึงจะล็อกหน้าจอได้', 'Set a PIN first to lock the screen')); location.hash = '#preferences'; break; } lockAppNow({ key: 'manual' }); break;
       case 'pick-files': $('#fileInput').click(); break;
-      case 'camera': $('#camInput').click(); break;
+      case 'folder-pick': folderPick(); break;
+      case 'folder-forget': folderForget(); renderFolderRow(); toast(L('เลิกใช้โฟลเดอร์นี้แล้ว ไฟล์ที่บันทึกไว้ยังอยู่ครบ', 'Folder unlinked. Saved files are untouched.')); break;
       case 'toggle-exclude': { const pg = activePage(); if (!pg) break; pg.excluded = !pg.excluded; afterExclusion(); toast(pg.excluded ? L('นำหน้านี้ออกแล้ว', 'Page removed') : L('กู้คืนหน้านี้แล้ว', 'Page restored'), pg.excluded ? { action: L('เลิกทำ', 'Undo'), onAction: () => { pg.excluded = false; afterExclusion(); } } : {}); break; }
       case 'restore-all': allPages().forEach((p) => { p.excluded = false; }); afterExclusion(); toast(L('กู้คืนทุกหน้าแล้ว', 'All pages restored')); break;
       case 'file-go': { const f = st.files.find((x) => x.id === id); if (f) setActive(f.pages[0].id); break; }
@@ -3947,7 +4816,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       }
       case 'lock-wipe': if (await confirmBox({ title: L('ออกจากระบบและล้างข้อมูลในเครื่อง?', 'Sign out and wipe this device?'), body: L('ข้อมูลบนคลาวด์ยังอยู่', 'Cloud copies stay.'), ok: L('ล้างและออกจากระบบ', 'Wipe and sign out'), danger: true })) performSignOutAndWipe(); break;
       case 'key': { const i = $('#lkUnlock'); if (!i) break; if (id === 'del') i.value = i.value.slice(0, -1); else if (id === 'ok') tryUnlockWithPin(i.value); else if (i.value.length < 12) i.value += id; break; }
-      default: break;
+      default: if (act && act.startsWith('scan-')) scanAct(act, id); break;
     }
   }
   function afterExclusion() { invalidateOutputs(); renderSummary(); renderDocsPane(); renderStrip(); renderGenButton(); schedulePreview(); commitSoon(); }
@@ -3980,8 +4849,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       if (isLocked) return;
       if (e.key === 'Escape') {
         if ($('#annot').classList.contains('open')) { if (!$('#anTextBar').hidden) closeTextBar(); else closeAnnot(); return; }
-        const open = $$('.modal.open').pop(); if (open && open.id !== 'pwModal') { closeModal(`#${open.id}`); return; } closeNav(); return;
+        const open = $$('.modal.open').pop(); if (open && open.id !== 'pwModal') { closeModal(`#${open.id}`); return; } if (scan.open) { closeScan(); return; } closeNav(); return;
       }
+      if (scan.open) return;
       if ($('#annot').classList.contains('open')) {
         if (!typing && (e.key === 'Delete' || e.key === 'Backspace') && an.sel) { e.preventDefault(); onAction('an-delete', document.body); return; }
         if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') { e.preventDefault(); if (e.shiftKey) anRedo(); else anUndo(); } return;
@@ -3992,9 +4862,9 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
       if (tgt.id === 'inPw' && e.key === 'Enter') pwFinish(tgt.value);
     });
     const markPicker = () => { filePickerActive = true; setTimeout(() => { filePickerActive = false; }, 60000); };
-    ['#fileInput', '#camInput', '#edFileInput', '#sigInput', '#fontInput'].forEach((s) => $(s).addEventListener('click', markPicker));
+    ['#fileInput', '#camInput', '#scanInput', '#edFileInput', '#sigInput', '#fontInput'].forEach((s) => $(s).addEventListener('click', markPicker));
     $('#fileInput').addEventListener('change', (e) => { filePickerActive = false; const fl = e.target.files; if (st.view === 'edit-pdf') edAddFiles(fl); else addFilesToCertify(fl); e.target.value = ''; });
-    $('#camInput').addEventListener('change', (e) => { filePickerActive = false; addFilesToCertify(e.target.files); e.target.value = ''; });
+    $('#camInput').addEventListener('change', (e) => { filePickerActive = false; const f = [...e.target.files]; e.target.value = ''; scanAddFiles(f); });
     $('#edFileInput').addEventListener('change', (e) => { filePickerActive = false; edAddFiles(e.target.files); e.target.value = ''; });
     $('#sigInput').addEventListener('change', (e) => { filePickerActive = false; const f = e.target.files[0]; if (f) uploadSig(f); e.target.value = ''; });
     $('#fontInput').addEventListener('change', async (e) => {
@@ -4032,11 +4902,11 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
     window.addEventListener('dragleave', () => { dragDepth = Math.max(0, dragDepth - 1); if (!dragDepth) $('#dropOv').classList.remove('show'); });
     window.addEventListener('drop', (e) => {
       if (!e.dataTransfer?.files?.length) return; e.preventDefault(); dragDepth = 0; $('#dropOv').classList.remove('show'); if (isLocked) return;
-      if (st.view === 'edit-pdf') edAddFiles(e.dataTransfer.files); else { if (st.view !== 'certify') location.hash = '#certify'; addFilesToCertify(e.dataTransfer.files); }
+      if (scan.open) scanAddFiles(e.dataTransfer.files); else if (st.view === 'edit-pdf') edAddFiles(e.dataTransfer.files); else { if (st.view !== 'certify') location.hash = '#certify'; addFilesToCertify(e.dataTransfer.files); }
     });
     window.addEventListener('paste', (e) => {
       if (isLocked || e.target.matches('input, textarea')) return; const files = [...(e.clipboardData?.files || [])].filter((f) => /^image\/|pdf/.test(f.type)); if (!files.length) return;
-      e.preventDefault(); if (st.view === 'edit-pdf') edAddFiles(files); else addFilesToCertify(files);
+      e.preventDefault(); if (scan.open) scanAddFiles(files); else if (st.view === 'edit-pdf') edAddFiles(files); else addFilesToCertify(files);
     });
     const onResize = debounce(() => {
       if (isStacked() && st.view === 'certify') applyPanelH(ui.panelRatio * viewH()); schedulePreview(); if (st.view === 'edit-pdf') renderEside();
@@ -4067,7 +4937,7 @@ input[type="range"]::-moz-range-thumb { width: 22px; height: 22px; border-radius
   // ======================================================================
   async function init() {
     applyTheme(); applySkin(); applyLang(); fillDatalists();
-    bindControls(); setupGestures(); setupPanelResize(); setupBoard(); setupAnnot(); setupPad(); wire();
+    bindControls(); setupGestures(); setupPanelResize(); setupBoard(); setupAnnot(); setupPad(); setupScan(); wire(); folderLoad();
     setTab(ui.tab); initPanelH(); renderFontCards(); renderTplChips(); renderRecent(); renderStrip(); renderNavCounts(); syncControls(); route();
     if (location.protocol !== 'file:') {
       showLock('checking'); bindCloudAuth(); window.addEventListener('truecopy-cloud-ready', bindCloudAuth);
