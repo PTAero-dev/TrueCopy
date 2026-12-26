@@ -56,6 +56,8 @@
 | Restricted-use line | Supports variables, e.g. `ใช้เพื่อยื่น {purpose} กับ{org} เท่านั้น` | 1 |
 | Certification text | Default `รับรองสำเนาถูกต้อง`, editable | 1 |
 | Signature only (`ลงชื่ออย่างเดียว`, 2026-12-20) | Second mode next to `รับรองสำเนา`: puts only the signature on every page or only on chosen pages (optional name, date, page number). No certification wording, restricted-use line, lines or watermark; see section 11 | 8 |
+| Space for a pen signature (`เว้นที่เซ็นปากกา`, 2026-12-26) | Third mode: prints only the certifying words, an empty space, the full name and the date, so the paper can be printed and then signed by hand with a real pen. Never adds the saved signature, restricted-use line or watermark; see section 11 | 11 |
+| Reorder pages in Certify (2026-12-26) | Drag a page in the filmstrip (hold first on touch), also into another file, with a blue bar and a numbered badge showing where it will land; or use the move buttons in the เอกสาร tab. Edit PDF uses the same drag | 11 |
 | Color and font | Default blue `#0D33BF`; choose color and Thai font | 1 |
 | Ink opacity & "Real Ink" blend | Opacity slider (default 85%) and multiply blend mode so numbers underneath stay readable | 1 |
 | Lines above and below | Frame the restricted-use line; on/off; dashed or solid | 1 |
@@ -350,12 +352,27 @@ Never deploy the project root. Until 2026-11-19 it was deployed that way, which 
 
 ### Signature-only mode (2026-12-20)
 
-- The switch `รับรองสำเนา / ลงชื่ออย่างเดียว` is at the top of the ข้อความ and ลายเซ็น tabs (`S.stampMode` = `certify` | `sign`). The page title shows the current mode. Elements marked `.certify-only` / `.sign-only` follow `#viewCertify[data-mode]`.
-- Each mode keeps its own position, angle, size, signature size and name/date/page-number switches (`MODE_KEYS`). The inactive mode's values wait in `S.otherLook`, and its per-page positions in `st.otherOverrides`. The certification wording is kept while signing. First-time signature look (`SIGN_LOOK`): 0°, lower right, 45% width.
+- The switch `รับรองสำเนา / ลงชื่ออย่างเดียว / เว้นที่เซ็นปากกา` is at the top of the ข้อความ and ลายเซ็น tabs (`S.stampMode` = `certify` | `sign` | `pen`). The page title shows the current mode. Elements marked `.certify-only` / `.sign-only` / `.pen-only` / `.not-pen` / `.not-sign` follow `#viewCertify[data-mode]`.
+- Each mode keeps its own position, angle, size, signature size and name/date/page-number switches (`MODE_KEYS`). The other modes' values wait in `S.looks`, and their per-page positions in `st.modeOverrides` (until 2026-12-26: `S.otherLook` / `st.otherOverrides`; old settings are carried over in `loadSettings`). The certification wording is kept while signing. First-time signature look (`SIGN_LOOK`): 0°, lower right, 45% width.
 - **Pages to sign:** in this mode the `All pages / This page` switch decides which pages are **signed** (`st.signPages`: `null` = all, else page ids), not which page is being moved. `This page` adds the page on screen; an unsigned page shows a banner to sign it too, and the ลายเซ็น tab can take a page off. Choosing `This page` before switching mode is kept. With chosen pages, moving the signature affects only the page on screen. Unsigned pages stay in the PDF; a file with no chosen page gets no output (unless files are combined). The choice lasts only while the documents are open.
 - A signature-only template is saved with blank `templateLine` and `certifyText` and `showLines: false` (`isSignTpl`), so it syncs under the **unchanged** Firestore rules. Using a template switches to its mode.
 - Output names: `<original name>_ลงชื่อ.pdf` or `<date>_<original name>.pdf`. History shows `ลงชื่ออย่างเดียว`. A file cannot be created in this mode without a signature.
 - Unlocking with documents open never lets the default template change the mode.
+
+### Space for a pen signature (2026-12-26)
+
+- `S.stampMode = 'pen'`. `buildStamp` draws, from top to bottom: the words (`penText`, default `สำเนาถูกต้อง`), an empty space, the name (blank name = dotted brackets), `วันที่ …` (or dots to fill in by hand with `penNoDate`). `penLine` adds a dotted line to sign on. The space is `PEN_GAP` × `sigScale`; the panel shows its height in mm for A4 (about 18 mm to start with).
+- The pale box that says "ที่ว่างสำหรับเซ็นด้วยปากกา" (`#penSpace`) is on screen only and never printed.
+- A saved signature is not needed and never used. Certify's wording is kept while this mode is on.
+- A pen template is marked with `mode:pen` in the template's otherwise unused `purpose` field (`PEN_MARK`), so it syncs under the **unchanged** Firestore rules.
+- Output names use `_สำเนาถูกต้อง`. The result sheet reminds the user to print at 100%. History entries carry `mode: 'pen'` and have no "use this wording again", because there is no restricted-use wording to reuse.
+
+### Page order and dragging (2026-12-26)
+
+- `setupPageDrag(cfg)` serves both the Certify filmstrip and the Edit PDF board. A mouse drags after 6 px; touch must hold 320 ms first, so a quick swipe still scrolls. The list is **not** re-rendered during a drag: removing the touched card breaks touch dragging. Near an edge the list scrolls by itself; Escape cancels.
+- What the user sees: the page being moved is faded with a dashed frame, a copy follows the pointer with `หน้า 2 → 5`, and a blue bar with the new page number (`.drop-mark`) marks the landing place. Dropping on the old place changes nothing.
+- In Certify a page may move into another file, and is then exported in that file. A file with no pages left leaves the list but is kept in `st.emptied` for undo. Undo snapshots include the order (`F`, `restoreOrder`); chosen pages to sign and per-page positions follow the page.
+- `generateFile` with Flatten off keeps the original file when its order is unchanged, otherwise copies pages from each source file; photos and password-protected pages are added as images.
 
 ### Document scanner (2026-12-25)
 
@@ -382,5 +399,7 @@ A local test copy of the app with `window.TrueCopyCloud` replaced by an in-memor
 **Scanner (2026-12-25), tested on synthetic photos and a fake camera only.** Paper fully in view: 106 of 120 held-out photos right (corner error mostly near 0.1 %), all 19 hand-made ones right. Most misses have a second sheet lying underneath. Paper running out of one side of the picture: 85 of 120. Out of both sides: 16 of 120, so such pages are marked "กระดาษล้นขอบภาพ" and the live tip asks the user to step back; some wrong results still look confident, so the edges should always be checked by eye. Layout checked at 320, 375, 390, 430, 844×390, 820×1180, 1180×820 and 1440 in Thai and English. The locked folder was tested with a stand-in folder in the browser's private storage, not with the real Windows folder picker. **Not yet tested:** real photos, a real phone camera (including iPhone), a real OneDrive folder. Scanned pages live in memory only, so reloading the page loses pages that were not sent or saved.
 
 **Scan sharpness (2026-12-25), measured on one synthetic A4 page and stand-in cameras.** 12-megapixel photo: scan PDF 200 → 300 DPI, after Certify 184 → 300, after Edit PDF 140 → 300; about 0.33 MB → 0.6 MB a page. A 1080p camera without real photos still gives about 113 DPI and now shows the low-detail warning. Stand-in cameras covered: normal, size refused, no capabilities, failing, hanging, photo smaller than video, no `takePhoto`. Blur warning: 58 of 60 hard cases right (shadows, noise, pencil, large print, cards); the two misses were blurred photos with extreme noise. **Not tested:** a real phone's `takePhoto`, and how often the warning appears on real photos.
+
+**Page order and pen mode (2026-12-26), tested on synthetic files in the in-app browser.** Dragging with a real mouse and with simulated touch, in both places: within a file, into another file, emptying a file, edge scrolling, cancel, undo and redo, also across mode changes. Exported order checked with Flatten off, including a rotated page, a photo and a password-protected file. Certify and signature-only output compared with the previous version on unchanged pages: identical with Flatten on; no pixel differences on 8 pages for Certify with Flatten off. Layout checked at 320, 375, 812×375, 768×1024, 1024×768 and 1440×900 in Thai and English, all three modes. **Not tested:** a real finger on a phone or iPad, real printing and signing, real Google sync of a pen template.
 
 Note: pdf.js draws pages using animation frames, so in a hidden/background tab rendering and PDF creation pause until the tab is visible again (same as the previous version).
